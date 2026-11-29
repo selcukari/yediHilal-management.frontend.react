@@ -79,12 +79,10 @@ const RequestStockEditManager = forwardRef<RequestStockEditManagerDialogControll
       // Önce initial values'ı set et
       form.setValues({items: value});
 
-      form.setInitialValues({
-        items: clone(value)});
+      form.setInitialValues({items: clone(value)});
       // Sonra form values'larını set et
 
       open();
-
     }
   }
   useEffect(() => {

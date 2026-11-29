@@ -67,19 +67,19 @@ const ShelveAdd = forwardRef<ShelveAddDialogControllerRef, ShelveAddProps>(({onS
       },
     },
   });
-   useEffect(() => {
+  useEffect(() => {
     
-        if (!connection) return;
+    if (!connection) return;
     
-       connection.on('ReceiveValueCreated', (data: any) => {
+      connection.on('ReceiveValueCreated', (data: any) => {
         
-        // Toast veya state güncellemesi
-        toast.success('İşlem başarılı! ' + data.valueName);
-      });
+      // Toast veya state güncellemesi
+      toast.success('İşlem başarılı! ' + data.valueName);
+    });
     
-        // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
-        return () => connection.off('ReceiveValueCreated');
-      }, [connection]);
+    // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
+    return () => connection.off('ReceiveValueCreated');
+  }, [connection]);
 
   useEffect(() => {
     if (form.isDirty()) {
@@ -149,7 +149,7 @@ const ShelveAdd = forwardRef<ShelveAddDialogControllerRef, ShelveAddProps>(({onS
   };
 
   const dialogClose = () => {
-     if (!isEquals(form.getInitialValues(), form.getValues())) {
+    if (!isEquals(form.getInitialValues(), form.getValues())) {
 
       confirmModalRef.current?.open();
     } else {
