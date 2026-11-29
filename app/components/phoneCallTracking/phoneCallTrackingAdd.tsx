@@ -66,18 +66,18 @@ const PhoneCallTrackingAdd = forwardRef<PhoneCallTrackingAddDialogControllerRef,
   
     // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
     return () => connection.off('ReceiveValueCreated');
-    }, [connection]);
+  }, [connection]);
 
   const isUserAdmin = useMemo(() => {
     return currentUser?.userType === 'userLogin';
   }, [currentUser]);
 
   const fetchUsers = async () => {
+    const params = {
+      countryId: "1",
+      isActive: true,
+    }
     try {
-      const params = {
-        countryId: "1",
-        isActive: true,
-      }
       const getUsers: any[] | null = await serviceUser.users(params);
       
       if (getUsers) {
@@ -138,16 +138,17 @@ const PhoneCallTrackingAdd = forwardRef<PhoneCallTrackingAddDialogControllerRef,
   const confirmDialogHandleCancel = () => {
     toast.info('İşlem iptal edildi');
   };
+
   useEffect(() => {
     if (form.isDirty()) {
       setIsDisabledSubmit(false);
-       return;
+      return;
     }
-     setIsDisabledSubmit(true);
+    setIsDisabledSubmit(true);
   }, [form.values]);
 
   const dialogClose = () => {
-     if (!isEquals(form.getInitialValues(), form.getValues())) {
+    if (!isEquals(form.getInitialValues(), form.getValues())) {
 
       confirmModalRef.current?.open();
     } else {
@@ -168,9 +169,7 @@ const PhoneCallTrackingAdd = forwardRef<PhoneCallTrackingAddDialogControllerRef,
       onClose={() => {
         dialogClose();
       }}
-      title="Yeni Arama Takip Ekle"
-      centered
-      size="400"
+      title="Yeni Arama Takip Ekle" centered size="400"
       overlayProps={{
         backgroundOpacity: 0.55,
         blur: 3,
