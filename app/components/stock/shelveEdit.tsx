@@ -55,7 +55,7 @@ const WarehouseEdit = forwardRef<ShelveEditDialogControllerRef, ShelveEditProps>
       columnsMax: 0,
     },
     validate: {
-       name: (value) => {
+      name: (value) => {
         if(value.trim().length < 5 ) {
           return "Ürün Adı en az 5 karakter olmalı";
         }
@@ -70,9 +70,9 @@ const WarehouseEdit = forwardRef<ShelveEditDialogControllerRef, ShelveEditProps>
       },
     },
   });
-   useEffect(() => {
+  useEffect(() => {
   
-      if (!connection) return;
+    if (!connection) return;
   
      connection.on('ReceiveValueUpdated', (data: any) => {
       
@@ -80,11 +80,9 @@ const WarehouseEdit = forwardRef<ShelveEditDialogControllerRef, ShelveEditProps>
       toast.success('İşlem başarılı! ' + data.valueName);
     });
   
-      // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
-      return () => {
-        connection.off('ReceiveValueUpdated');
-      };
-    }, [connection]);
+    // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
+    return () => connection.off('ReceiveValueUpdated');
+  }, [connection]);
 
   const { data: warehouses = [] } = useQuery({
     queryKey: ["warehouses"],
