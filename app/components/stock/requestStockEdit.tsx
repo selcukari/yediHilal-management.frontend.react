@@ -84,9 +84,9 @@ const RequestStockEdit = forwardRef<RequestStockEditDialogControllerRef, Request
   useEffect(() => {
     if (form.isDirty()) {
       setIsDisabledSubmit(false);
-       return;
+      return;
     }
-     setIsDisabledSubmit(true);
+    setIsDisabledSubmit(true);
   }, [form.values]);
 
 
@@ -130,7 +130,7 @@ const RequestStockEdit = forwardRef<RequestStockEditDialogControllerRef, Request
   };
 
   const dialogClose = () => {
-     if (!isEquals(form.getInitialValues(), form.getValues())) {
+    if (!isEquals(form.getInitialValues(), form.getValues())) {
 
       confirmModalRef.current?.open();
     } else {
