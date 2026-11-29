@@ -21,9 +21,9 @@ interface PhoneCallStatuProps {
 }
 
 type FormValues = {
-id: number;
-phoneCallStatudescription?: string;
-callStatu?: string;
+  id: number;
+  phoneCallStatudescription?: string;
+  callStatu?: string;
 };
 
 const PhoneCallStatu = forwardRef<PhoneCallStatuDialogControllerRef, PhoneCallStatuProps>(({onSaveSuccess}, ref) => {
@@ -40,16 +40,15 @@ const PhoneCallStatu = forwardRef<PhoneCallStatuDialogControllerRef, PhoneCallSt
   ]);
 
   const form = useForm<FormValues>({
-     initialValues: {
-        id: 0,
-        phoneCallStatudescription: '',
-        callStatu: '',
-     },
-     validate: {
-        phoneCallStatudescription: (value) => (value && value.trim().length < 5 ? 'Arama durumu en az 5 karakter olmalı' : null),
-     },
-   });
-
+    initialValues: {
+      id: 0,
+      phoneCallStatudescription: '',
+      callStatu: '',
+    },
+    validate: {
+      phoneCallStatudescription: (value) => (value && value.trim().length < 5 ? 'Arama durumu en az 5 karakter olmalı' : null),
+    },
+  });
 
   const handleSubmit = async (value: FormValues) => {
     setIsDisabledSubmit(true);
@@ -89,7 +88,7 @@ const PhoneCallStatu = forwardRef<PhoneCallStatuDialogControllerRef, PhoneCallSt
   useEffect(() => {
     if (form.isDirty()) {
       setIsDisabledSubmit(false);
-       return;
+      return;
     }
      setIsDisabledSubmit(true);
   }, [form.values]);
@@ -105,7 +104,6 @@ const PhoneCallStatu = forwardRef<PhoneCallStatuDialogControllerRef, PhoneCallSt
       // Sonra form values'larını set et
 
       open();
-
     }
   }
 
