@@ -108,7 +108,7 @@ const MailSend = forwardRef<MailSendDialogControllerRef, unknown>((_props, ref) 
   };
 
   const dialogClose = () => {
-     if (!isEquals(form.getInitialValues(), form.getValues())) {
+    if (!isEquals(form.getInitialValues(), form.getValues())) {
 
       confirmModalRef.current?.open();
     } else {

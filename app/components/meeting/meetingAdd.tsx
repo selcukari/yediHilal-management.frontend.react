@@ -90,7 +90,6 @@ const MeetingAdd = forwardRef<MeetingAddDialogControllerRef, UserAddProps>(({onS
     if (!connection) return;
   
     connection.on('ReceiveValueCreated', (data) => {
-      
     // Toast veya state güncellemesi
     toast.success('İşlem başarılı! ' + data.valueName);
   });
