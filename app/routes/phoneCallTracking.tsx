@@ -102,8 +102,8 @@ export default function DocumentTracking() {
     }
   };
 
-  const rowsTable = filteredPhoneCalls.map((item) => (
-    <Table.Tr key={item.id}>
+  const rowsTable = filteredPhoneCalls.map((item, index) => (
+    <Table.Tr key={`${item.id}-${index}`}>
       {rowHeaders.map((header) => {
     
         if (header.field === 'note') {

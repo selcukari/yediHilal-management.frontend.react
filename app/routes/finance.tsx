@@ -89,8 +89,8 @@ export default function Mail() {
     setPaymentStatus(statusValues)
   };
 
-  const rowsTable = filteredUsers.map((item) => (
-    <Table.Tr key={item.id}>
+  const rowsTable = filteredUsers.map((item, index) => (
+    <Table.Tr key={`${item.id}-${index}`}>
       {rowHeaders.map((header) => {
        if (header.field === 'paymentType') {
           return (

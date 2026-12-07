@@ -223,8 +223,8 @@ export default function Vehicle() {
     }))
   }, [filteredVehicles])
 
-  const rowItems = filteredVehicles.map((vehicle: VehicleData) => (
-    <Table.Tr key={vehicle.id}>
+  const rowItems = filteredVehicles.map((vehicle: VehicleData, index: number) => (
+    <Table.Tr key={`${vehicle.id}-${index}`}>
       <Table.Td>{vehicle.id}</Table.Td>
       <Table.Td>{vehicle.plate}</Table.Td>
       <Table.Td style={{ color: vehicle.isDeposit ? "green" : "red"}}>{vehicle.isDeposit ? "Evet" : "Hayır"}</Table.Td>

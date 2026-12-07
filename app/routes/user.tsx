@@ -125,8 +125,8 @@ export default function User() {
     confirmModalMessageRef.current?.open()
   };
 
-  const rowsTable = resultData.map((item) => (
-    <Table.Tr key={item.id}>
+  const rowsTable = resultData.map((item, index) => (
+    <Table.Tr key={`${item.id}-${index}`}>
       {rowHeaders.map((header) => {
         if (header.field === 'duties') {
           return (

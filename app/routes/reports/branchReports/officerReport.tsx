@@ -222,8 +222,8 @@ export default function OfficerReport() {
     });
   }, [sancaktarUserData, filterModel]);
 
-  const rowsTable = filteredBranchReports?.map((item: any) => (
-    <Table.Tr key={item.memberId}>
+  const rowsTable = filteredBranchReports?.map((item: any, index: number) => (
+    <Table.Tr key={`${item.memberId}-${index}`}>
       {rowHeaders.map((header) => {
         if (header.field === 'createDate') {
           return (

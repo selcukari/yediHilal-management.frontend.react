@@ -87,8 +87,8 @@ export default function Mail() {
     );
   }, [resultData, searchText]);
 
-    const rowsTable = filteredUsers.map((item: Mail) => (
-    <Table.Tr key={item.id}>
+    const rowsTable = filteredUsers.map((item: Mail, index: number) => (
+    <Table.Tr key={`${item.id}-${index}`}>
       {rowHeaders.map((header) => {
      
         if (header.field === 'subject') {
