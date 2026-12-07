@@ -201,8 +201,8 @@ export default function Stock() {
     return "Stok Ürünler Raporu";
   }
 
-  const rowsTable = filteredStocks.map((item) => (
-    <Table.Tr key={item.id}>
+  const rowsTable = filteredStocks.map((item, index) => (
+    <Table.Tr key={`${item.id}-${index}`}>
       {rowHeaders.map((header) => {
      
         if (['createDate', 'updateDate'].includes(header.field)) {

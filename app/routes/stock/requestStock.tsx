@@ -254,11 +254,11 @@ export default function RequestStock() {
 
   const rowsTable = (
     Object.entries(filteredStocks) as [string, RequestStockData[]][]
-    )?.map(([requestStockId, items]) => {
+    )?.map(([requestStockId, items], index: number) => {
     const firstItem = items[0];
 
   return (
-    <Table.Tr key={`${requestStockId}-${firstItem.id}`}>
+    <Table.Tr key={`${requestStockId}-${firstItem.id}-${index}`}>
       {rowHeaders.map((header, index) => {
 
         // ✅ Ürün adlarını liste olarak yazdır

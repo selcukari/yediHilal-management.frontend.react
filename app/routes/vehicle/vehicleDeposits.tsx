@@ -187,8 +187,8 @@ export default function VehicleDeposit() {
     }))
   }, [filteredVehicleDeposits])
 
-  const rowItems = filteredVehicleDeposits.map((vehicleDeposit: VehicleData) => (
-    <Table.Tr key={vehicleDeposit.id}>
+  const rowItems = filteredVehicleDeposits.map((vehicleDeposit: VehicleData, index: number) => (
+    <Table.Tr key={`${vehicleDeposit.id}-${index}`}>
       <Table.Td>{vehicleDeposit.id}</Table.Td>
       <Table.Td>{vehicleDeposit.vehiclePlate}</Table.Td>
       <Table.Td>{vehicleDeposit.note}</Table.Td>
