@@ -7,7 +7,7 @@ import 'dayjs/locale/tr';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ColorSchemeScript, MantineProvider, mantineHtmlProps, createTheme } from '@mantine/core';
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from "react-router";
 import { Notifications } from '@mantine/notifications';
 import { useAuthStore } from './authContext';
@@ -39,6 +39,7 @@ const theme = createTheme({
   fontFamily: 'Inter, sans-serif',
   primaryColor: 'blue',
 });
+
 // React Query Client konfigürasyonu
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -53,9 +54,13 @@ const queryClient = new QueryClient({
   },
 });
 
+/**
+ * React Router v7'de Layout hem uygulamayı (App) hem de ErrorBoundary'yi sarar.
+ * <html>, <head>, <body> ve MantineProvider SADECE burada olmalı.
+ */
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" {...mantineHtmlProps}>
+    <html lang="tr" {...mantineHtmlProps}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -74,20 +79,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+const PUBLIC_PATHS = ['/memberCreate', '/privacyPolicy'];
+
 function AppContent() {
   const location = useLocation();
-  const [locationPathname, setLocationPathname] = useState<boolean>(true);
   const navigate = useNavigate();
   const { currentUser, isLoggedIn } = useAuthStore();
 
-  useEffect(() => {
-    setLocationPathname(!['/memberCreate', '/privacyPolicy'].includes(location.pathname));
+  // State + effect yerine doğrudan türetilen değer (path değişince de güncel kalır)
+  const showRoleLayout = !PUBLIC_PATHS.includes(location.pathname);
 
-    // Eğer kullanıcı giriş yapmamışsa ve ana sayfadaysa login selection'a yönlendir
+  useEffect(() => {
+    // Kullanıcı giriş yapmamışsa login selection'a yönlendir
     if (!isLoggedIn) {
       navigate('/loginSelection', { replace: true });
     }
-  }, []);
+  }, [isLoggedIn, navigate]);
 
   // Layout seçimi için fonksiyon
   const renderLayout = () => {
@@ -144,7 +151,7 @@ function AppContent() {
   return (
     <>
       <Notifications position="top-right" />
-      {locationPathname ? renderLayout() : (
+      {showRoleLayout ? renderLayout() : (
         <CustomLayout>
           <Outlet />
         </CustomLayout>
@@ -154,24 +161,22 @@ function AppContent() {
 }
 
 export default function App() {
+  // MantineProvider artık Layout içinde; burada tekrar sarmıyoruz
   return (
     <QueryClientProvider client={queryClient}>
-      <MantineProvider theme={theme}>
-        <SignalRProvider>
-          <AppContent />
-        </SignalRProvider>
-      </MantineProvider>
+      <SignalRProvider>
+        <AppContent />
+      </SignalRProvider>
     </QueryClientProvider>
   );
 }
 
-// Basit ErrorBoundary - Router hook'ları kullanmadan
+// ErrorBoundary: <html>/<head>/<body>/MantineProvider YOK (Layout zaten sağlıyor)
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let title = "Oops!";
-  let message = "An unexpected error occurred.";
+  let message = "Beklenmeyen bir hata oluştu.";
   let status = 500;
   let stack: string | undefined;
-  const { currentUser } = useAuthStore();
 
   if (isRouteErrorResponse(error)) {
     status = error.status;
@@ -186,12 +191,12 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   const is404 = status === 404;
-    // Layout seçimi için fonksiyon
+
   const goToHomeDefault = () => {
     let user = null;
     const storedUser = getWithExpiry('currentUser');
     if (storedUser) {
-      user =  JSON.parse(storedUser);
+      user = JSON.parse(storedUser);
     }
 
     switch (user?.userType) {
@@ -205,93 +210,72 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   };
 
   return (
-    <html lang="en" {...mantineHtmlProps}>
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <ColorSchemeScript />
-        <Meta />
-        <Links />
-      </head>
-      <body>
-        <MantineProvider theme={theme}>
-          <div className="error-boundary">
-            <Container size="md" py={80}>
-              <Stack align="center" gap="xl">
-                {/* 404 için özel ikon ve renk */}
-                {is404 ? (
-                  <Alert 
-                    color="red" 
-                    title={title}
-                    icon={<IconAlertCircle size={24} />}
-                    w="100%"
-                    variant="filled"
-                  >
-                    <Text c="white" size="lg" fw={500}>
-                      {message}
-                    </Text>
-                  </Alert>
-                ) : (
-                  <Alert 
-                    color="orange" 
-                    title={title}
-                    icon={<IconAlertCircle size={24} />}
-                    w="100%"
-                  >
-                    <Text size="lg" fw={500}>
-                      {message}
-                    </Text>
-                  </Alert>
-                )}
+    <div className="error-boundary">
+      <Container size="md" py={80}>
+        <Stack align="center" gap="xl">
+          {is404 ? (
+            <Alert
+              color="red"
+              title={title}
+              icon={<IconAlertCircle size={24} />}
+              w="100%"
+              variant="filled"
+            >
+              <Text c="white" size="lg" fw={500}>
+                {message}
+              </Text>
+            </Alert>
+          ) : (
+            <Alert
+              color="orange"
+              title={title}
+              icon={<IconAlertCircle size={24} />}
+              w="100%"
+            >
+              <Text size="lg" fw={500}>
+                {message}
+              </Text>
+            </Alert>
+          )}
 
-                {/* Görsel - 404 için özel */}
-                {is404 && (
-                  <div style={{ textAlign: 'center' }}>
-                    <Title 
-                      c="red" 
-                      size={120} 
-                      style={{ 
-                        fontWeight: 900,
-                        opacity: 0.7,
-                        lineHeight: 1 
-                      }}
-                    >
-                      404
-                    </Title>
-                    <Text size="xl" c="dimmed" fw={500}>
-                      Sayfa Bulunamadı
-                    </Text>
-                  </div>
-                )}
+          {is404 && (
+            <div style={{ textAlign: 'center' }}>
+              <Title
+                c="red"
+                size={120}
+                style={{ fontWeight: 900, opacity: 0.7, lineHeight: 1 }}
+              >
+                404
+              </Title>
+              <Text size="xl" c="dimmed" fw={500}>
+                Sayfa Bulunamadı
+              </Text>
+            </div>
+          )}
 
-                {/* Aksiyon butonları */}
-                <Group>
-                  <Button
-                    size="lg"
-                    leftSection={<IconHome size={18} />}
-                    onClick={goToHomeDefault}
-                    variant={is404 ? "filled" : "light"}
-                    color={is404 ? "red" : "blue"}
-                  >
-                    Ana Sayfaya Dön
-                  </Button>
-                </Group>
+          <Group>
+            <Button
+              size="lg"
+              leftSection={<IconHome size={18} />}
+              onClick={goToHomeDefault}
+              variant={is404 ? "filled" : "light"}
+              color={is404 ? "red" : "blue"}
+            >
+              Ana Sayfaya Dön
+            </Button>
+          </Group>
 
-                {/* Geliştirme ortamında stack trace göster */}
-                {import.meta.env.VITE_APP_IS_DEV && stack && (
-                  <details style={{ width: '100%' }}>
-                    <summary>Hata Detayları</summary>
-                    <Code block style={{ whiteSpace: 'pre-wrap', marginTop: '1rem' }}>
-                      {stack}
-                    </Code>
-                  </details>
-                )}
-              </Stack>
-            </Container>
-          </div>
-        </MantineProvider>
-        <Scripts />
-      </body>
-    </html>
+          {/* Geliştirme ortamında stack trace göster */}
+          {import.meta.env.VITE_APP_IS_DEV && stack && (
+            <details style={{ width: '100%' }}>
+              <summary>Hata Detayları</summary>
+              <Code block style={{ whiteSpace: 'pre-wrap', marginTop: '1rem' }}>
+                {stack}
+              </Code>
+            </details>
+          )}
+        </Stack>
+      </Container>
+    </div>
   );
 }
