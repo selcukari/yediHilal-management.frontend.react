@@ -276,8 +276,8 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
   ]);
 
   const rowsSancaktarUserTable = () => {
-    return sancaktarUserData?.filter((i: SancaktarDataGorevatama) => i.isActive == "1")?.map((item) => (
-      <Table.Tr key={item.memberId}>
+    return sancaktarUserData?.filter((i: SancaktarDataGorevatama) => i.isActive == "1")?.map((item, index) => (
+      <Table.Tr key={`${item.memberId}-${index}`}>
         {rowSancaktarUserHeaders.map((header) => {
           if (header.field === 'memberPhone') {
             return (

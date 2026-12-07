@@ -115,8 +115,8 @@ export default function Duty() {
     }
   };
 
-  const rowsTable = filteredBranchs.map((item) => (
-    <Table.Tr key={item.id}>
+  const rowsTable = filteredBranchs.map((item, index) => (
+    <Table.Tr key={`${item.id}-${index}`}>
       {rowHeaders.map((header) => {
         if (header.field === 'branchHeadFullName') {
           return (
