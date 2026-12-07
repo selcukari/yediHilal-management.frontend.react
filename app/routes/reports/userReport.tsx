@@ -1,6 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { IconSearch, IconCalendar, IconDownload, IconFilter } from '@tabler/icons-react';
-import {  Container,  Grid,  TextInput, Stack,  Group,  Title,  Text,  Paper,  Table,  Button,  Badge,  LoadingOverlay,  Pagination,  Menu,
+import {
+  Container, Grid, TextInput, Stack, Group, Title, Text, Paper, Table,
+  Button, Badge, LoadingOverlay, Pagination, Menu,
 } from '@mantine/core';
 import { useQuery } from "@tanstack/react-query";
 import { DatePickerInput } from '@mantine/dates';
@@ -12,165 +14,177 @@ import { useMemberReportService } from '../../services/memberReportService';
 import { dateFormatStrings } from '../../utils/dateFormatStrings';
 import { formatDate } from '../../utils/formatDate';
 
+type DateValue = Date | string | null;
+
 type FilterModels = {
-  searchText?: string;
-  dateRange?: [Date | null, Date | null];
+  searchText: string;
+  dateRange: [DateValue, DateValue];
 };
+
 interface Column {
   field: string;
   header: string;
 }
+
 interface UserReportItem {
   id: number;
   fullName: string;
   branchName: string;
-  provinceName: string;
   duty: string; // Görev
   createDate: Date;
-  finishDate?: Date;
 }
+
+const ITEMS_PER_PAGE = 10;
+
+// Mantine sürümüne göre Date ya da string gelebilir
+const toDate = (value: DateValue): Date | null => {
+  if (!value) return null;
+  const d = new Date(value);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+const formatTr = (date: Date) =>
+  isNaN(date.getTime()) ? '-' : date.toLocaleDateString('tr-TR');
 
 // --- Component ---
 export default function UserReport() {
-  const pdfHelperService = new PdfHelperService();
-  
+  // Her render'da yeniden oluşmasın
+  const pdfHelperService = useMemo(() => new PdfHelperService(), []);
+
   const [loading, setLoading] = useState(false);
-  const [updateDateReport, setUpdateDateReport] = useState("");
   const [filters, setFilters] = useState<FilterModels>({
     searchText: '',
-    dateRange: [null, null]
+    dateRange: [null, null],
   });
   const [activePage, setActivePage] = useState(1);
-  const itemsPerPage = 10;
 
-  const [rowHeaders, setRowHeaders] = useState([
+  const rowHeaders: Column[] = useMemo(() => [
     { field: 'id', header: 'Id' },
     { field: 'fullName', header: 'Ad Soyad' },
     { field: 'branchName', header: 'Alan' },
     { field: 'duty', header: 'Görevi' },
     { field: 'createDate', header: 'Oluşturulma Tarihi' },
-  ]);
+  ], []);
 
   const serviceReport = useMemberReportService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
 
-  const { 
-  data: userReportData = [], 
-  isLoading, 
-  isError 
-} = useQuery({
-  queryKey: ['userReport'],
-  queryFn: async () => {
-    // API isteğini atıyoruz
-    const response = await serviceReport.getUserReport();
-    return response;
-  },
-  
-  // ✨ MUCİZE ÖZELLİK: select
-  // API'den gelen veriyi bileşene vermeden önce filtreler/dönüştürür
-  select: (getUserReport) => {
-    // Eğer yan bir state'e (örn: updateDate) ihtiyacın varsa bunu hala burada set edebilirsin.
-    // (Ancak React Query varken buna genelde gerek kalmaz, direkt verinin içinden okunabilir)
-    if (getUserReport?.updateDate) {
-      setUpdateDateReport(getUserReport.updateDate); 
-    }
-
-    if (!getUserReport?.reportItems) return [];
-
-    // Orijinal map'leme mantığın
-    return getUserReport.reportItems.map((item: any) => ({
-      id: item.userId,
-      fullName: item.userFullName,
-      branchName: item.reportName,
-      duty: item.dutyName,
-      createDate: new Date(item?.updateDate || ''),
-    }));
-  },
-
-  // 🚨 HATA YÖNETİMİ: İstek hata aldığında tetiklenir
-  meta: {
-    onError: (error: any) => {
-      toast.error(`Kullanıcı raporu alınırken hata oluştu: ${error.message}`);
-    }
-  }
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ['userReport'],
+    queryFn: () => serviceReport.getUserReport(),
   });
 
-  // Filtreleme Mantığı
-  const filteredData = useMemo(() => {
-    return userReportData?.filter((item: any) => {
-      const matchesSearch = !filters.searchText || 
-        item.fullName.toLowerCase().includes(filters.searchText.toLowerCase()) ||
-        item.branchName.toLowerCase().includes(filters.searchText.toLowerCase());
+  // React Query v5'te onError yok; hatayı effect ile yakalıyoruz
+  useEffect(() => {
+    if (isError) {
+      toast.error(`Kullanıcı raporu alınırken hata oluştu: ${(error as Error)?.message ?? ''}`);
+    }
+  }, [isError, error]);
 
-      const matchesDate = !filters.dateRange?.[0] || !filters.dateRange?.[1] || 
-        (item.createDate >= new Date(filters.dateRange[0]) && item.createDate <= new Date(filters.dateRange[1]));
+  // Ayrı state'e gerek yok, doğrudan veriden okuyoruz
+  const updateDateReport: string = data?.updateDate ?? '';
+
+  const userReportData: UserReportItem[] = useMemo(
+    () =>
+      (data?.reportItems ?? []).map((item: any) => ({
+        id: item.userId,
+        fullName: item.userFullName ?? '',
+        branchName: item.reportName ?? '',
+        duty: item.dutyName ?? '',
+        createDate: new Date(item.updateDate ?? ''),
+      })),
+    [data]
+  );
+
+  // Filtreleme
+  const filteredData = useMemo(() => {
+    const search = filters.searchText.trim().toLowerCase();
+    const start = toDate(filters.dateRange?.[0]);
+    const endRaw = toDate(filters.dateRange?.[1]);
+    // Bitiş gününün tamamını kapsa
+    const end = endRaw ? new Date(new Date(endRaw).setHours(23, 59, 59, 999)) : null;
+
+    return userReportData.filter((item) => {
+      const matchesSearch =
+        !search ||
+        item.fullName.toLowerCase().includes(search) ||
+        item.branchName.toLowerCase().includes(search);
+
+      const matchesDate =
+        !start || !end || (item.createDate >= start && item.createDate <= end);
 
       return matchesSearch && matchesDate;
     });
   }, [filters, userReportData]);
 
-  // Sayfalama Mantığı
+  // Sayfalama
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / ITEMS_PER_PAGE));
+
   const paginatedData = useMemo(() => {
-    const start = (activePage - 1) * itemsPerPage;
-    return filteredData.slice(start, start + itemsPerPage);
+    const start = (activePage - 1) * ITEMS_PER_PAGE;
+    return filteredData.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredData, activePage]);
 
-  const handleFilterChange = (key: keyof FilterModels, value: any) => {
-    setFilters(prev => ({ ...prev, [key]: value }));
+  const handleFilterChange = <K extends keyof FilterModels>(key: K, value: FilterModels[K]) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
     setActivePage(1); // Filtre değişince ilk sayfaya dön
   };
 
-     // useMemo hook'u ile sütunları önbelleğe alıyoruz
-    const pdfTableColumns = useMemo((): PdfTableColumn[] => {
-  
-      const newCols: Column[] = rowHeaders;
-  
-      return newCols.map(col => ({
-        key: col.field,
-        title: col.header,
-        // İsteğe bağlı olarak genişlik ayarları ekleyebilirsiniz
-        width: calculateColumnWidthUser(col.field) // Özel genişlik hesaplama fonksiyonu
-      }));
-    }, [rowHeaders]);
+  const pdfTableColumns = useMemo((): PdfTableColumn[] => {
+    return rowHeaders.map((col) => ({
+      key: col.field,
+      title: col.header,
+      width: calculateColumnWidthUser(col.field),
+    }));
+  }, [rowHeaders]);
 
   const handleExport = (type: 'pdf') => {
     setLoading(true);
-    
-    const config: PdfConfig = {
-      title: `YediHilal Kullanıcı Raporu`,
-      fileName: `yediHilal-kullanici-raporu.pdf`,
-      pageSize: 'a4',
-      orientation: 'landscape',
-      showCreationDate: true,
-      showPagination: true,
-      headerColor: '#3498db', // Mavi
-      alternateRowColor: '#f8f9fa', // Açık gri
-      textColor: '#2c3e50' // Koyu gri
-    };
 
-    const newData = filteredData?.map((item: any) =>({
-      ...item,
-      createDate: item.createDate.toLocaleDateString('tr-TR'),
-    }));
-    
-    pdfHelperService.generatePdf(newData, pdfTableColumns, config);
+    try {
+      const config: PdfConfig = {
+        title: `YediHilal Kullanıcı Raporu`,
+        fileName: `yediHilal-kullanici-raporu.pdf`,
+        pageSize: 'a4',
+        orientation: 'landscape',
+        showCreationDate: true,
+        showPagination: true,
+        headerColor: '#3498db', // Mavi
+        alternateRowColor: '#f8f9fa', // Açık gri
+        textColor: '#2c3e50', // Koyu gri
+      };
 
-    setTimeout(() => {
+      const newData = filteredData.map((item) => ({
+        ...item,
+        createDate: formatTr(item.createDate),
+      }));
+
+      pdfHelperService.generatePdf(newData, pdfTableColumns, config);
+      toast.success(`${type.toUpperCase()} raporu başarıyla oluşturuldu.`);
+    } catch (e) {
+      toast.error(`Rapor oluşturulurken hata oluştu: ${(e as Error)?.message ?? ''}`);
+    } finally {
       setLoading(false);
-      alert(`${type.toUpperCase()} raporu başarıyla oluşturuldu.`);
-    }, 800);
+    }
   };
 
   return (
     <Container size="xl" py="lg">
-      <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ radius: 'sm', blur: 2 }} loaderProps={{ color: 'pink', type: 'bars' }} />
-      
+      <LoadingOverlay
+        visible={loading || isLoading}
+        zIndex={1000}
+        overlayProps={{ radius: 'sm', blur: 2 }}
+        loaderProps={{ color: 'pink', type: 'bars' }}
+      />
+
       <Stack gap="lg">
         {/* Başlık Alanı */}
         <Group justify="space-between" align="center">
           <div>
             <Title order={2}>Üye Raporları</Title>
             <Text size="sm" c="dimmed">
-              Sistemdeki üyelerin durumlarını, şubelerini ve detaylarını raporlayın. {`Son güncelleme: ${formatDate(updateDateReport, dateFormatStrings.dateTimeFormatWithoutSecond)}`}
+              Sistemdeki üyelerin durumlarını, şubelerini ve detaylarını raporlayın.
+              {updateDateReport &&
+                ` Son güncelleme: ${formatDate(updateDateReport, dateFormatStrings.dateTimeFormatWithoutSecond)}`}
             </Text>
           </div>
           <Menu shadow="md" width={200}>
@@ -200,15 +214,15 @@ export default function UserReport() {
                 onChange={(e) => handleFilterChange('searchText', e.currentTarget.value)}
               />
             </Grid.Col>
-            
+
             <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
               <DatePickerInput
                 type="range"
                 label="Kayıt Tarihi Aralığı"
                 placeholder="Tarih seçiniz"
                 leftSection={<IconCalendar size={16} />}
-                value={filters.dateRange}
-                onChange={(val) => handleFilterChange('dateRange', val)}
+                value={filters.dateRange as any}
+                onChange={(val: any) => handleFilterChange('dateRange', val)}
                 locale="tr"
                 clearable
               />
@@ -220,9 +234,9 @@ export default function UserReport() {
         <Paper shadow="xs" p="lg" withBorder>
           <Stack gap="md">
             <Group justify="space-between">
-               <Title order={4}>Sonuçlar ({filteredData.length})</Title>
+              <Title order={4}>Sonuçlar ({filteredData.length})</Title>
             </Group>
-            
+
             <Table.ScrollContainer minWidth={800}>
               <Table striped highlightOnHover withTableBorder withColumnBorders>
                 <Table.Thead>
@@ -236,21 +250,23 @@ export default function UserReport() {
                 </Table.Thead>
                 <Table.Tbody>
                   {paginatedData.length > 0 ? (
-                    paginatedData?.map((item: any, index: number) => (
-                      <Table.Tr key={index}>
+                    paginatedData.map((item, index) => (
+                      <Table.Tr key={`${item.id}-${item.branchName}-${index}`}>
                         <Table.Td>{item.id}</Table.Td>
                         <Table.Td style={{ fontWeight: 500 }}>{item.fullName}</Table.Td>
                         <Table.Td>{item.branchName}</Table.Td>
                         <Table.Td>
                           <Badge variant="outline" color="blue">{item.duty}</Badge>
                         </Table.Td>
-                        <Table.Td>{item.createDate.toLocaleDateString('tr-TR')}</Table.Td>
+                        <Table.Td>{formatTr(item.createDate)}</Table.Td>
                       </Table.Tr>
                     ))
                   ) : (
                     <Table.Tr>
-                      <Table.Td colSpan={8} align="center">
-                        <Text c="dimmed" py="xl">Kayıt bulunamadı</Text>
+                      <Table.Td colSpan={5} align="center">
+                        <Text c="dimmed" py="xl">
+                          {isError ? 'Veriler alınamadı' : 'Kayıt bulunamadı'}
+                        </Text>
                       </Table.Td>
                     </Table.Tr>
                   )}
@@ -260,10 +276,10 @@ export default function UserReport() {
 
             {/* Sayfalama */}
             <Group justify="flex-end" mt="md">
-              <Pagination 
-                total={Math.ceil(filteredData.length / itemsPerPage)} 
-                value={activePage} 
-                onChange={setActivePage} 
+              <Pagination
+                total={totalPages}
+                value={activePage}
+                onChange={setActivePage}
                 color="pink"
               />
             </Group>
