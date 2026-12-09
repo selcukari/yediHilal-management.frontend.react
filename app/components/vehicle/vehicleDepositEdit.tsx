@@ -146,7 +146,7 @@ const VehicleDepositEdit = forwardRef<VehicleDepositEditDialogControllerRef, Veh
   };
 
   const dialogClose = () => {
-     if (!isEquals(form.getInitialValues(), form.getValues())) {
+    if (!isEquals(form.getInitialValues(), form.getValues())) {
 
       confirmModalRef.current?.open();
     } else {
@@ -184,7 +184,7 @@ const VehicleDepositEdit = forwardRef<VehicleDepositEditDialogControllerRef, Veh
   const fetchVehicle = async () => {
     try {
       const params = {
-        countryId: "1",
+        countryId: "1", // turkiye
         isActive: true,
       }
 

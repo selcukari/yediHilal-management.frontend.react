@@ -157,7 +157,7 @@ const VehicleDepositAdd = forwardRef<VehicleDepositAddDialogControllerRef, Vehic
   const fetchVehicle = async () => {
     try {
       const params = {
-        countryId: "1",
+        countryId: "1", // turkiye
         isActive: true,
       }
 
