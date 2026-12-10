@@ -9,6 +9,7 @@ export const modulesMockData = [
    { key: 'universityBranch', url: '/university-branches', label: "Üniversite Modül" },
    { key: 'phoneCallTracking', url: '/phoneCallTrackings', label: "Arama Takip Takip" },
    { key: 'settings', url: '/settings', label: "Ayarlar Modül" },
+   { key: 'finance-overview', url: '/finance-overview', label: "Maliye Genel Bakış" },
    { key: 'administrativeManagement', url: '/administrativeManagements', label: "İdari Yönetim Modül" },
    { key: 'communication', url: '/communications', label: "İletişim Modül" }, { key: 'report', url: '/reports', label: "Rapor Modül" },
 ];
