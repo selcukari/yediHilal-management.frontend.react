@@ -202,6 +202,9 @@ const MeetingEdit = forwardRef<MeetingEditDialogControllerRef, MeetingEditProps>
 
       form.setInitialValues(clone(value));
       // Sonra form values'larını set et
+      // Formun başlangıç durumunu güncelle
+      form.resetDirty(value);
+      form.clearErrors();
 
       open();
     }

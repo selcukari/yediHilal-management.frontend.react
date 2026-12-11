@@ -187,12 +187,15 @@ const VehicleEdit = forwardRef<VehicleEditDialogControllerRef, VehicleEditProps>
     if (value && vehicleData?.length > 0) {
       form.reset();
       setVehicleData(vehicleData);
+      form.setInitialValues(clone(value));
 
       // Önce initial values'ı set et
       form.setValues(value);
    
-      form.setInitialValues(clone(value));
       // Sonra form values'larını set et
+      // Formun başlangıç durumunu güncelle
+      form.resetDirty(value);
+      form.clearErrors();
 
       open();
     }

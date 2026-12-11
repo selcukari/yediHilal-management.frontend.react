@@ -64,11 +64,14 @@ const MeetingTypeEdit = forwardRef<MeetingTypeEditDialogControllerRef, MeetingTy
 
     if (value) {
       form.reset();
+      form.setInitialValues(clone(value));
+
       // Önce initial values'ı set et
       form.setValues(value);
 
-      form.setInitialValues(clone(value));
-      // Sonra form values'larını set et
+      // Formun başlangıç durumunu güncelle
+      form.resetDirty(value);
+      form.clearErrors();
       open();
     }
   }

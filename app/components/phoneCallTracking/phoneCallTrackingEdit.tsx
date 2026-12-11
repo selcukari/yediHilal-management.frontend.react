@@ -202,7 +202,9 @@ const PhoneCallTrackingEdit = forwardRef<PhoneCallTrackingEditDialogControllerRe
 
       form.setInitialValues(clone(value));
       // Sonra form values'larını set et
-      form.reset();
+       // Formun başlangıç durumunu güncelle
+      form.resetDirty(value);
+      form.clearErrors();
 
       open();
     }

@@ -165,12 +165,14 @@ const VehicleDepositEdit = forwardRef<VehicleDepositEditDialogControllerRef, Veh
         fetchVehicle();
       }, 500);
 
-      console.log("openDialog value:", value);
-
       // Önce initial values'ı set et
-      form.setValues(value);
       form.setInitialValues(clone(value));
+
+      form.setValues(value);
       // Sonra form values'larını set et
+      // Formun başlangıç durumunu güncelle
+      form.resetDirty(value);
+      form.clearErrors();
 
       open();
     }

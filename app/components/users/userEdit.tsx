@@ -83,6 +83,7 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
   const { currentUser } = useAuthStore();
 
   const form = useForm<FormValues>({
+    mode: 'controlled',
     initialValues: {
       id: 0,
       fullName: '',
@@ -136,13 +137,13 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
       },
     },
   });
-    useEffect(() => {
-      if (!connection) return;
+  useEffect(() => {
+    if (!connection) return;
   
-      connection.on('ReceiveValueUpdated', (data) => {
-        // Ekrana anlık olarak listeye ekliyoruz (Kullanıcı sayfayı yenilemeden görür)
-        toast.success('İşlem başarılı! ' + data.valueName);
-      });
+    connection.on('ReceiveValueUpdated', (data) => {
+      // Ekrana anlık olarak listeye ekliyoruz (Kullanıcı sayfayı yenilemeden görür)
+      toast.success('İşlem başarılı! ' + data.valueName);
+    });
   
       // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
       return () => connection.off('ReceiveValueUpdated');
@@ -178,12 +179,14 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
 
     if (value) {
       setresultDutyData(value.duties as DutiesType[] || []);
-      form.reset();
+      form.setInitialValues(clone(value));
+
       // Önce initial values'ı set et
       form.setValues((value));
 
-      form.setInitialValues(clone(value));
-      // Sonra form values'larını set et
+      // Formun başlangıç durumunu güncelle
+      form.resetDirty(value);
+      form.clearErrors();
 
       open();
     }

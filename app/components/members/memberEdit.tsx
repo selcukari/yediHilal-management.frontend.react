@@ -17,6 +17,7 @@ import { MemberTypeSelect } from '../addOrEdit/memberTypeSelect';
 import { useAuthStore } from '~/authContext';
 import { DayRenderer } from '../../components';
 import { useSignalR } from '../../context/SignalRContext';
+import { canUseFinance } from '~/utils/financeFormat';
 
 export type MemberEditDialogControllerRef = {
   openDialog: (value: FormValues) => void;
@@ -406,13 +407,13 @@ const MemberEdit = forwardRef<MemberEditDialogControllerRef, MemberEditProps>(({
               align="flex-end"
               direction="row"
               wrap="wrap">
-           <Grid.Col span={6}>
+            {canUseFinance(currentUser) && form.values.id > 0 && <Grid.Col span={6}>
             <Button variant="filled" size="xl"
               onClick={openFinance} type="button"
               rightSection={<IconChevronRight size={20} />}  leftSection={<IconMoneybagPlus size={20} />} radius="xs">
               Finans
             </Button>
-           </Grid.Col>
+           </Grid.Col>}
            </Flex>
           <Grid.Col span={6} offset={4}>
             <Button variant="filled" size="xs" radius="xs" mr={2} onClick={dialogClose} leftSection={<IconCancel size={14} />}color="red">

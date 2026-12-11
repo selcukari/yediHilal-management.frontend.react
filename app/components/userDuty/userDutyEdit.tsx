@@ -62,10 +62,15 @@ const UserDutyEdit = forwardRef<UserDutyEditDialogControllerRef, BranchDutyEditP
     if (value) {
       form.reset();
       // Önce initial values'ı set et
+      form.setInitialValues(clone(value));
+
       form.setValues(value);
 
-      form.setInitialValues(clone(value));
       // Sonra form values'larını set et
+        // Formun başlangıç durumunu güncelle
+      form.resetDirty(value);
+      form.clearErrors();
+
 
       open();
     }

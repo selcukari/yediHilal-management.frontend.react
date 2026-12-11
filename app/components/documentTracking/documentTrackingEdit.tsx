@@ -125,11 +125,13 @@ const BranchEdit = forwardRef<DocumentTrackingEditDialogControllerRef, DocumentT
   }
   const openDialog = (value: FormValues) => {
     if (value) {
+      form.setInitialValues(clone(value));
+
       form.setValues((value));
 
-      form.setInitialValues(clone(value));
-      // Sonra form values'larını set et
-      form.reset();
+      // Formun başlangıç durumunu güncelle
+      form.resetDirty(value);
+      form.clearErrors();
 
       open();
     }
