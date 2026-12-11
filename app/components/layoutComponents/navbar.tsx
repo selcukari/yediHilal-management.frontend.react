@@ -39,7 +39,7 @@ export function Navbar({ opened, toggle }: NavbarProps) {
   const handleEdit = async () => {
     if (currentUser?.id) {
       const getUser = await service.user(currentUser.id as number);
-      if (getUser) {
+      if (getUser && getUser?.id && getUser?.fullName) {
         const duties = (getUser.duties ? JSON.parse(getUser.duties) : []) as DutiesType[];
 
         userEditRef.current?.openDialog({
@@ -63,7 +63,7 @@ export function Navbar({ opened, toggle }: NavbarProps) {
           updateDate: getUser.updateDate,
         });
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info('Yetkiniz bulunmamaktadır!');
       }
     }
   };
