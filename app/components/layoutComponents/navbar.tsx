@@ -22,7 +22,7 @@ interface DutiesType {
 }
 
 export function Navbar({ opened, toggle }: NavbarProps) {
-  const { isLoggedIn, logout, currentUser } = useAuthStore();
+  const { isLoggedIn, currentUser } = useAuthStore();
   const navigate = useNavigate();
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
   const { handleLogout } = useAuthActions();
