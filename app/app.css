@@ -1,15 +1,113 @@
 @import "tailwindcss";
 
+/* Sistem fontları: dış font indirilmez (tema: app/theme.ts) */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 }
 
+/* Zemin rengi Mantine açık/koyu moduna göre gelir (işletim sistemi teması değil, kullanıcının seçimi) */
 html,
 body {
-  @apply bg-white dark:bg-gray-950;
+  background-color: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
 
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
+:root {
+  --yh-brand: #ffc20f;
+  --yh-brand-hover: #e6ae00;
+  --yh-brand-active: #cc9a00;
+  --yh-brand-text: #000009;
+  --yh-focus: #000009;
+  --yh-nav-active-bg: var(--mantine-color-gray-1);
+  --yh-surface-muted: var(--mantine-color-gray-0);
+}
+[data-mantine-color-scheme="dark"] {
+  --yh-focus: #ffc20f;
+  --yh-nav-active-bg: var(--mantine-color-dark-5);
+  --yh-surface-muted: var(--mantine-color-dark-6);
+}
+
+/* Klavye odağı: her yüzeyde görünür, sarı üzerinde de okunur */
+.mantine-focus-auto:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--yh-focus);
+  outline-offset: 2px;
+}
+
+/* Ana buton durumları (renkler theme.ts'de; burada yalnızca basılı/disabled davranışı) */
+.mantine-Button-root[data-variant="filled"]:not([data-disabled]):not(:disabled):active {
+  transform: translateY(1px);
+}
+.mantine-Button-root:disabled,
+.mantine-Button-root[data-disabled] {
+  cursor: not-allowed;
+}
+
+/* Sol menü: seçili öğe nötr zemin + ince sarı gösterge (bkz. components/layoutComponents/sidebar.tsx) */
+.yh-nav {
+  border-radius: var(--mantine-radius-md);
+  position: relative;
+  color: var(--mantine-color-text);
+}
+.yh-nav[data-active] {
+  background-color: var(--yh-nav-active-bg);
+  color: var(--mantine-color-text);
+  font-weight: 600;
+}
+.yh-nav[data-active]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--yh-brand);
+}
+.yh-nav[data-active]:hover {
+  background-color: var(--yh-nav-active-bg);
+}
+.yh-nav[data-parent-active] > .mantine-NavLink-body .mantine-NavLink-label {
+  font-weight: 600;
+}
+
+/* Sağ alt / sol alt kısayol butonları footer'ın üstünde kalır */
+.yh-affix-above-footer {
+  bottom: calc(var(--app-shell-footer-offset, 0px) + 16px) !important;
+}
+
+/* Tablolar dar ekranda yatay kayar, başlık satırı belirgin */
+.mantine-Table-thead .mantine-Table-th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Hareketi azalt tercihi */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
+}
+
+/* Dar ekranda AI kısayolları yalnızca ikon (erişilebilir adları aria-label ile korunur) */
+@media (max-width: 48em) {
+  .yh-affix-above-footer .mantine-Button-root {
+    padding-inline: 14px;
+    height: 48px;
+  }
+  .yh-affix-above-footer .mantine-Button-label > :not(.mantine-Button-section),
+  .yh-affix-above-footer .mantine-Button-label {
+    font-size: 0;
+    gap: 0;
+  }
+  .yh-affix-above-footer .mantine-Button-section {
+    margin: 0;
+  }
+}
+
+/* Kısayol butonları olan sayfalarda son satırlar butonların altında kalmasın */
+body:has(.yh-affix-above-footer) .mantine-AppShell-main {
+  padding-bottom: calc(var(--app-shell-footer-offset, 0px) + 84px);
 }

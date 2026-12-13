@@ -28,7 +28,14 @@ const menuItems: MenuItem[] = [
   { icon: IconUsers, label: 'Üye Yönetimi', key: 'member', link: '/' },
   { label: 'Finans Yönetimi', key: 'finance', link: '/financeManagements',
     children: [
-      { icon: IconCoin, label: 'Finans', key: 'finance', link: '/finances' },
+      { icon: IconCoin, label: 'Genel Bakış', key: 'finance-overview', link: '/finance-overview' },
+      // { label: 'Gelirler', key: 'finance-incomes', link: '/finance-incomes' },
+      // { label: 'Giderler', key: 'finance-expenses', link: '/finance-expenses' },
+      // { label: 'Kasalar ve Transferler', key: 'finance-accounts', link: '/finance-accounts' },
+      // { label: 'Borç / Alacak', key: 'finance-openitems', link: '/finance-openitems' },
+      // { label: 'Hesap Planı', key: 'finance-ledger', link: '/finance-ledger' },
+      // { label: 'Finans Ayarları', key: 'finance-settings', link: '/finance-settings' },
+      { label: 'Banka Hareketleri (eski)', key: 'finance', link: '/finances' },
       { icon: IconPhoneCall, label: 'Arama Takip', key: 'phoneCallTracking', link: '/phoneCallTrackings' },
     ], 
   },
@@ -38,17 +45,22 @@ const menuItems: MenuItem[] = [
     key: 'project',
     link: '/projects',
   },
-  {
-    icon: IconBuildings,
-    label: 'Temsilcilik Yönetimi',
-    key: 'branch',
-    link: '/branches',
+  { icon: IconBuildings, label: 'Temsilcilik Yönetimi', key: 'branchManagement', link: '/branchManagements',
+    children: [
+      { label: 'Temsilcilikler', key: 'branch', link: '/branches' },
+      { label: 'Temsilcilik Ayarları', key: 'branch-settings', link: '/branch-settings' },
+    ],
   },
-  {
-    icon: IconSchool,
-    label: 'Üniversite Yönetimi',
-    key: 'universityBranch',
-    link: '/university-branches',
+  // Üniversite Birimi: Genel Merkez → İl Üniversiteler Teşkilatı → Üniversite Teşkilatı (eski üniversite kayıtları Teşkilat Yapısı'ndan açılır)
+  { icon: IconSchool, label: 'Üniversite Birimi', key: 'universityManagement', link: '/universityManagements',
+    children: [
+      { label: 'Genel Merkez', key: 'university-hq', link: '/university-hq' },
+      { label: 'Mevcut Yönetim', key: 'university-management', link: '/university-management' },
+      { label: 'Mensuplar', key: 'university-members', link: '/university-members' },
+      { label: 'Mezunlar', key: 'university-alumni', link: '/university-alumni' },
+      { label: 'Teşkilat Yapısı', key: 'university-structure', link: '/university-structure' },
+      { label: 'Birimler', key: 'university-departments', link: '/university-departments' },
+    ],
   },
   { icon: IconBubbleText, label: 'İletişim', key: 'communication', link: '/communications',
     children: [
@@ -74,9 +86,17 @@ const menuItems: MenuItem[] = [
       { icon: IconCar, label: 'Araç Yönetimi', key: 'vehicleManagement', link: '/vehicleManagements',
         children: [{ label: 'Emanet Araçlar', key: 'vehicleDeposits', link: '/vehicleDeposits' }, { label: 'Araçlar', key: 'vehicles', link: '/vehicles' }, ],
       },
-      { icon: IconClipboardList, label: 'Stok Yönetimi', key: 'stock', link: '/stocks',
-        children: [{ label: 'Stok', key: 'stock-depo', link: '/stocks' },
-          { label: 'Talepler', key: 'stock-requestStocksManager', link: '/requestStocksManager' }, { label: 'Raflar', key: 'shelve-depo', link: '/shelves'},{ label: 'Depolar', key: 'warehouse-depo', link: '/warehouses' }
+      // Stok ve Depo Yönetimi (StockManagementController)
+      { icon: IconClipboardList, label: 'Stok ve Depo Yönetimi', key: 'stock', link: '/stock-warehouses',
+        children: [
+          { label: 'Gelen Talepler', key: 'stock-requests', link: '/stock-requests' },
+          { label: 'Depolar', key: 'stock-warehouses', link: '/stock-warehouses' },
+          { label: 'Malzemeler', key: 'stock-items', link: '/stock-items' },
+          { label: 'Stok Durumu', key: 'stock-status', link: '/stock-status' },
+          { label: 'Stok Hareketleri', key: 'stock-movements', link: '/stock-movements' },
+          { label: 'Emanet ve Zimmetler', key: 'stock-loans', link: '/stock-loans' },
+          { label: 'Teslim Tutanakları', key: 'stock-reports', link: '/stock-reports' },
+          { label: 'Sarf Raporları', key: 'stock-consumption', link: '/stock-consumption' },
         ],
       },
     ]
@@ -249,12 +269,18 @@ export function Sidebar({ active, setActive }: SidebarProps) {
       return;
     }
 
-    if(currentUser.moduleRoles?.includes(key)) {
+    // Yeni stok ekranları: stok modül yetkilerinden biri yeterli (backend StockManagementController ile aynı anahtarlar)
+    const stockScreens = ['stock-requests', 'stock-warehouses', 'stock-items', 'stock-status', 'stock-movements', 'stock-loans', 'stock-reports', 'stock-consumption'];
+    // Üniversite Birimi ve Temsilcilik ekranları: alan yetkilerinden biri yeterli (backend OrganizationController ile aynı anahtarlar; teşkilat kapsamı sunucuda)
+    const hasUniversity = key.startsWith('university-') && ['universityBranch', 'universityView', 'universityPersonnel'].some((k) => currentUser.moduleRoles?.includes(k));
+    const hasBranch = (key === 'branch' || key === 'branch-settings') && ['branch', 'branchView', 'branchPersonnel'].some((k) => currentUser.moduleRoles?.includes(k));
+    const hasStock = stockScreens.includes(key) && ['stock', 'stockView', 'stockOperate', 'stockCorrect'].some((k) => currentUser.moduleRoles?.includes(k));
+    if(hasStock || hasUniversity || hasBranch || currentUser.moduleRoles?.includes(key)) {
       navigate(link);
       return;
     }
 
-    if ([2,3].includes(currentUser?.roleId)) {
+    if (![1].includes(currentUser?.roleId)) { // admin degilse ve yetkisi yoksa uyarı ver
       toast.warning('Bu işlem için yetkiniz bulunmamaktadır.');
       return;
     }

@@ -1,13 +1,12 @@
 import React from 'react';
 import { Group, Text, AppShell } from '@mantine/core';
+import { FooterCopyright } from '../common/footerCopyright';
 
 export function Footer() {
   return (
     <AppShell.Footer>
       <Group h="100%" px="md" justify="space-between" align="center">
-        <Text size="sm" c="dimmed">
-          {`© 2025 YediHilal Yönetim Sistemi. Tüm hakları saklıdır. <selcuk.ari/>`}
-        </Text>
+       <FooterCopyright />
         <Group gap="md">
           <Text
             size="sm"

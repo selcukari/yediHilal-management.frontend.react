@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+import { Alert as OrgAlert, Anchor } from '@mantine/core';
 import { forwardRef, useImperativeHandle, useState, useRef, useEffect, useMemo } from 'react';
 import { useDisclosure } from '@mantine/hooks';
 import { last, clone, omit } from 'ramda';
@@ -267,7 +269,7 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
                   <ActionIcon 
                     variant="light" 
                     color="red"
-                    onClick={() => handleDeleteSancaktar(item.memberId)}
+                    onClick={() => handleDeleteSancaktar(item.memberId)} hidden
                   >
                     <IconTrash size={16} />
                   </ActionIcon>
@@ -313,7 +315,7 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
             </Grid.Col>
             <Grid.Col span={6}>
               <Select
-                label="Üniversite Başkanı" placeholder="Üniversite başkan Seçiniz" data={branchHeadUserData.map(item => ({ value: item.id, label: item.fullName }))}
+                label="Sisteme giriş hesabı (eski başkan alanı)" description="Başkan, aktif Üniversite Başkanı görevinden okunur; burası yalnızca üniversite giriş hesabıdır." placeholder="Kullanıcı hesabı seçiniz" data={branchHeadUserData.map(item => ({ value: item.id, label: item.fullName }))}
                 searchable clearable maxDropdownHeight={200} value={form.values.branchHeadId}
                 nothingFoundMessage="Üniversite başkan alan bulunamadı..." required disabled={!isUserAdmin}
                 onChange={(value) => form.setFieldValue('branchHeadId', value)}
@@ -354,18 +356,12 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
               required={false} 
               />
           </Grid.Col>
-          <Grid.Col span={4}>
-            <Button variant="filled" visibleFrom="xs" leftSection={<IconPlus size={14} />} 
-              onClick={() => sancaktarAddRef.current?.openDialog(sancaktarUserData?.filter((i: SancaktarDataGorevatama) => i.isActive == "1")?.map((item => item.memberId)))}>Görev Ekle</Button>
-               {/* Mobile için sadece icon buton */}
-              <Button 
-                variant="filled" 
-                onClick={() => sancaktarAddRef.current?.openDialog(sancaktarUserData?.filter((i: SancaktarDataGorevatama) => i.isActive == "1")?.map((item => item.memberId)))}
-                hiddenFrom="xs"
-                p="xs"
-              >
-                <IconPlus size={18} />
-              </Button>
+          <Grid.Col span={12}>
+            {/* Görevliler artık Yönetim ve Görevliler ekranından ortak kişi kaydıyla atanır; eski liste yalnızca okunur (veri geçişiyle aktarıldı). */}
+            <OrgAlert color="blue" variant="light" title="Görev ve başkan atamaları taşındı">
+              Başkan ve görevliler {'Üniversite Birimi > Mevcut Yönetim'} ekranından, Üye Yönetimi'ndeki kişi kaydı seçilerek atanır.
+              Aşağıdaki eski görevli listesi yalnızca bilgi amaçlıdır. <Anchor component={Link} to={"/university-management"}>Yönetim ekranını aç</Anchor>
+            </OrgAlert>
           </Grid.Col>
           {/* dagişen sancaktar baskana baglı olanlar listesi */}
           {(rowsSancaktarUserTable())?.length > 0 &&

@@ -42,9 +42,10 @@ const menuItems: MenuItem[] = [
     key: 'branch',
     link: '/branches',
   },
-  { icon: IconClipboardList, label: 'Stok Yönetimi', key: 'stock', link: '/requestStocks',
+  // Ürün talebi: talep stok birimine (Gelen Talepler) düşer, sonuç bu ekranda görünür
+  { icon: IconClipboardList, label: 'Stok Yönetimi', key: 'stock', link: '/stockManagements',
      children: [
-      { label: 'Ürün Taleplerim', key: 'requestStock', link: '/requestStocks' }, 
+      { label: 'Ürün Taleplerim', key: 'requestStock', link: '/requestStocks' },
      ],
    },
   // { label: 'Finans Yönetimi', key: 'finance', link: '/financeManagements',

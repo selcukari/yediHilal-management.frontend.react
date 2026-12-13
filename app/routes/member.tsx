@@ -1,5 +1,6 @@
 import { useState, useRef, useMemo } from 'react';
-import { IconSearch, IconFilter, IconEdit, IconTrash, IconPlus, IconCalendar, IconPhoneCall } from '@tabler/icons-react';
+import { IconSearch, IconFilter, IconEdit, IconTrash, IconPlus, IconCalendar, IconPhoneCall, IconId } from '@tabler/icons-react';
+import { Link } from 'react-router';
 import {
   Container, Grid, TextInput, Switch, Stack, Group, Title, Text, Button, Paper, Table, Badge,
   ActionIcon, LoadingOverlay, Flex, Tooltip } from '@mantine/core';
@@ -216,6 +217,11 @@ export default function Member() {
           return (
             <Table.Td key={header.field}>
               <Group gap="xs">
+                <Tooltip label="Emanet ve Teşkilat Bilgileri">
+                <ActionIcon component={Link} to={`/members/${item.id}`} variant="light" color="teal">
+                  <IconId size={16} />
+                </ActionIcon>
+                </Tooltip>
                 <Tooltip label="Güncelle">
                 <ActionIcon 
                   variant="light" 

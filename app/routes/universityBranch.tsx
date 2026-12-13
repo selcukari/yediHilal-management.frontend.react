@@ -16,6 +16,10 @@ import { type ColumnDefinition, type ValueData } from '../utils/repor/exportToEx
 import { type PdfTableColumn } from '../utils/repor/exportToPdf';
 import { calculateColumnWidthMember } from '../utils/repor/calculateColumnWidth';
 import { useAuthStore } from '~/authContext';
+import { Link } from 'react-router';
+import { Anchor, Text as MText } from '@mantine/core';
+import { useQuery } from '@tanstack/react-query';
+import { useOrganizationService } from '~/services/organizationService';
 
 interface Column {
   field: keyof UniversityBranchType;
@@ -48,7 +52,7 @@ export default function Duty() {
   const [rowHeaders, setRowHeaders] = useState<Column[]>([
     { field: 'id', header: 'Id' },
     { field: 'universityName', header: 'Üniversite Adı' },
-    { field: 'branchHeadFullName', header: 'Başkan Adı/Telefon' },
+    { field: 'branchHeadFullName', header: 'Başkan (aktif görev)' },
     { field: 'provinceName', header: 'İl' },
     { field: 'districtName', header: 'İlçe' },
     { field: 'createDate', header: 'İlk Tarih' },
@@ -58,6 +62,10 @@ export default function Duty() {
   const universityBranchEditRef = useRef<UniversityBranchEditDialogControllerRef>(null);
 
   const service = useUniversityBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
+  // Başkan, Üniversite Birimi'ndeki aktif "Üniversite Başkanı" görevinden okunur (eski başkan alanı yalnızca giriş hesabıdır).
+  const org = useOrganizationService('university');
+  const { data: summaries } = useQuery({ queryKey: ['orgSummaries', 'university'], queryFn: () => org.summaries(), retry: false });
+  const summaryOf = (id: number) => summaries?.find((s) => s.universityBranchId === id);
 
   // Filtrelenmiş veriler
   const filteredBranchs = useMemo(() => {
@@ -119,9 +127,20 @@ export default function Duty() {
     <Table.Tr key={`${item.id}-${index}`}>
       {rowHeaders.map((header) => {
         if (header.field === 'branchHeadFullName') {
+          const p = summaryOf(item.id);
           return (
             <Table.Td key={header.field}>
-              {`${item[header.field]}(${item.branchHeadPhone || '-'})`}
+              {p?.presidentName && p.presidentMemberId
+                ? <><Anchor component={Link} to={`/members/${p.presidentMemberId}?tab=universite`} size="sm">{p.presidentName}</Anchor><MText size="xs" c="dimmed">{p.presidentPhone || '-'}</MText></>
+                : <MText size="sm" c="dimmed">Atanmamış</MText>}
+            </Table.Td>
+          );
+        }
+        if (header.field === 'universityName') {
+          const p = summaryOf(item.id);
+          return (
+            <Table.Td key={header.field}>
+              {p ? <Anchor component={Link} to={`/university-units/${p.orgUnitId}`} fw={500} size="sm">{item.universityName}</Anchor> : item.universityName}
             </Table.Td>
           );
         }
@@ -220,9 +239,9 @@ export default function Duty() {
   const raportVehicleData = useMemo(() => {
     return filteredBranchs.map((branch: UniversityBranchType) => ({
       ...branch,
-      branchHeadFullName: `${branch.branchHeadFullName} (${branch.branchHeadPhone || '-'})`,
+      branchHeadFullName: summaryOf(branch.id)?.presidentName ? `${summaryOf(branch.id)?.presidentName} (${summaryOf(branch.id)?.presidentPhone || '-'})` : 'Atanmamış',
     }))
-  }, [filteredBranchs])
+  }, [filteredBranchs, summaries])
 
   return (
       <Container size="xl">

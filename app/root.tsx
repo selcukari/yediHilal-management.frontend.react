@@ -20,6 +20,7 @@ import { IconAlertCircle, IconHome } from '@tabler/icons-react';
 import { getWithExpiry } from './utils/useLocalStorage';
 import "./app.css";
 import { SignalRProvider } from './context/SignalRContext';
+import { theme } from './theme';
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -33,12 +34,6 @@ export const links: Route.LinksFunction = () => [
     href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
   },
 ];
-
-// Mantine tema konfigürasyonu
-const theme = createTheme({
-  fontFamily: 'Inter, sans-serif',
-  primaryColor: 'blue',
-});
 
 // React Query Client konfigürasyonu
 const queryClient = new QueryClient({
@@ -64,12 +59,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <ColorSchemeScript />
+        <ColorSchemeScript defaultColorScheme="light"/>
         <Meta />
         <Links />
       </head>
       <body>
-        <MantineProvider theme={theme}>
+        <MantineProvider theme={theme} defaultColorScheme="light">
           {children}
         </MantineProvider>
         <ScrollRestoration />

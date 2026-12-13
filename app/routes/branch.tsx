@@ -16,6 +16,10 @@ import { MenuActionButton } from '../components'
 import { type ColumnDefinition, type ValueData } from '../utils/repor/exportToExcel';
 import { type PdfTableColumn } from '../utils/repor/exportToPdf';
 import { calculateColumnWidthMember } from '../utils/repor/calculateColumnWidth';
+import { Link } from 'react-router';
+import { Anchor } from '@mantine/core';
+import { useQuery } from '@tanstack/react-query';
+import { useOrganizationService } from '~/services/organizationService';
 
 interface Column {
   field: keyof BranchType;
@@ -53,7 +57,7 @@ export default function Branch() {
   const [rowHeaders, setRowHeaders] = useState<Column[]>([
     { field: 'id', header: 'Id' },
     { field: 'branchName', header: 'Şube Adı' },
-    { field: 'branchHeadFullName', header: 'Başkan Adı/Telefon' },
+    { field: 'branchHeadFullName', header: 'Başkan (aktif görev)' },
     { field: 'provinceName', header: 'İl' },
     { field: 'districtName', header: 'İlçe' },
     { field: 'phone', header: 'Telefon' },
@@ -67,6 +71,10 @@ export default function Branch() {
   const branchEditRef = useRef<BranchEditDialogControllerRef>(null);
 
   const service = useBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
+  // Başkan, Temsilcilik Yönetimi'ndeki aktif "Temsilcilik Başkanı" görevinden okunur (eski başkan alanı yalnızca giriş hesabıdır).
+  const org = useOrganizationService('branch');
+  const { data: summaries } = useQuery({ queryKey: ['orgSummaries', 'branch'], queryFn: () => org.summaries(), retry: false });
+  const presidentOf = (branchId: number) => summaries?.find((s) => s.branchId === branchId);
 
   // Filtrelenmiş veriler
   const filteredBranchs = useMemo(() => {
@@ -150,9 +158,19 @@ export default function Branch() {
           );
         }
         if (header.field === 'branchHeadFullName') {
+          const p = presidentOf(item.id);
           return (
             <Table.Td key={header.field}>
-              {`${item[header.field]}(${item.branchHeadPhone || '-'})`}
+              {p?.presidentName && p.presidentMemberId
+                ? <><Anchor component={Link} to={`/members/${p.presidentMemberId}?tab=temsilcilik`} size="sm">{p.presidentName}</Anchor><Text size="xs" c="dimmed">{p.presidentPhone || '-'}</Text></>
+                : <Text size="sm" c="dimmed">Atanmamış</Text>}
+            </Table.Td>
+          );
+        }
+        if (header.field === 'branchName') {
+          return (
+            <Table.Td key={header.field}>
+              <Anchor component={Link} to={`/branches/${item.id}`} fw={500} size="sm">{item.branchName}</Anchor>
             </Table.Td>
           );
         }
@@ -262,10 +280,10 @@ export default function Branch() {
     return filteredBranchs.map((branch: BranchType) => ({
       ...branch,
       isRent: branch.isRent ? "Evet" : "Hayır",
-      branchHeadFullName: `${branch.branchHeadFullName} (${branch.branchHeadPhone || '-'})`,
+      branchHeadFullName: presidentOf(branch.id)?.presidentName ? `${presidentOf(branch.id)?.presidentName} (${presidentOf(branch.id)?.presidentPhone || '-'})` : 'Atanmamış',
       rentalPrice: `${branch.rentalPrice ?? "-"} ₺`,
     }))
-  }, [filteredBranchs])
+  }, [filteredBranchs, summaries])
 
   return (
       <Container size="xl">
