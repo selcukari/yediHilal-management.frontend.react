@@ -16,9 +16,9 @@ export default [
   route("university-units/:id", "routes/university/unit.tsx"), route("university-branches", "routes/universityBranch.tsx"), route("settings-userDuty", "routes/settings/userDuty.tsx"),
   route("settings-meetingType", "routes/settings/meetingType.tsx"), route("memberCreate", "routes/memberCreate.tsx"),
   route("documentTrackings", "routes/documentTracking.tsx"), route("phoneCallTrackings", "routes/phoneCallTracking.tsx"), route("privacyPolicy", "routes/privacyPolicy.tsx"),
-  route("report-head", "routes/reports/branchReports/headReport.tsx"), route("report-uni-head", "routes/reports/universityReports/universityHeadReport.tsx"),
-  route("report-officer", "routes/reports/branchReports/officerReport.tsx"), route("report-uni-officer", "routes/reports/universityReports/universityOfficerReport.tsx"), route("report-user", "routes/reports/userReport.tsx"),
-  route("report-member", "routes/reports/memberReport.tsx"),
+  // Rapor Yönetimi: görev raporları (yetki: backend ReportController, "report" modülü)
+  route("report-branch", "routes/reports/branchReport.tsx"), route("report-university", "routes/reports/universityReport.tsx"),
+  route("report-member", "routes/reports/memberReport.tsx"), route("report-user", "routes/reports/userReport.tsx"),
   // Yeni finans modülü
   route("finance-overview", "routes/finance/overview.tsx"), route("finance-incomes", "routes/finance/incomes.tsx"),
   route("finance-expenses", "routes/finance/expenses.tsx"), route("finance-accounts", "routes/finance/accounts.tsx"),

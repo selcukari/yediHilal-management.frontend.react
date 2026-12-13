@@ -108,13 +108,10 @@ const menuItems: MenuItem[] = [
     key: 'report',
     link: '/reports',
     children: [
-      { label: 'Temcilcilik Rapor', key: 'reportBranch', link: '/reportBranches',
-        children: [{ label: 'Görevli Rapor', key: 'report-officer', link: '/report-officer' }, { label: 'Başkan Rapor', key: 'report-head', link: '/report-head' }, ],
-      },
-      { label: 'Üniversite Rapor', key: 'reportUniversityBranch', link: '/reportUniversityBranches',
-        children: [{ label: 'Görevli Rapor', key: 'report-uni-officer', link: '/report-uni-officer' },{ label: 'Başkan Rapor', key: 'report-uni-head', link: '/report-uni-head' }, ],
-      },
-      { label: 'Üye Rapor', key: 'report-member', link: '/report-member' }, { label: 'Kullanıcı Rapor', key: 'report-user', link: '/report-user' }
+      { label: 'Temsilcilik Rapor', key: 'report-branch', link: '/report-branch' },
+      { label: 'Üniversite Rapor', key: 'report-university', link: '/report-university' },
+      { label: 'Üye Rapor', key: 'report-member', link: '/report-member' },
+      { label: 'Kullanıcı Rapor', key: 'report-user', link: '/report-user' },
     ],
   },
   { icon: IconSettings, label: 'Ayarlar', key: 'setting', link: '/settings',
@@ -275,7 +272,9 @@ export function Sidebar({ active, setActive }: SidebarProps) {
     const hasUniversity = key.startsWith('university-') && ['universityBranch', 'universityView', 'universityPersonnel'].some((k) => currentUser.moduleRoles?.includes(k));
     const hasBranch = (key === 'branch' || key === 'branch-settings') && ['branch', 'branchView', 'branchPersonnel'].some((k) => currentUser.moduleRoles?.includes(k));
     const hasStock = stockScreens.includes(key) && ['stock', 'stockView', 'stockOperate', 'stockCorrect'].some((k) => currentUser.moduleRoles?.includes(k));
-    if(hasStock || hasUniversity || hasBranch || currentUser.moduleRoles?.includes(key)) {
+    // Rapor ekranları: "report" modül yetkisi yeterli (backend ReportController ile aynı anahtar)
+    const hasReport = key.startsWith('report-') && currentUser.moduleRoles?.includes('report');
+    if(hasStock || hasUniversity || hasBranch || hasReport || currentUser.moduleRoles?.includes(key)) {
       navigate(link);
       return;
     }
