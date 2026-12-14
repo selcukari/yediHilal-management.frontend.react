@@ -1,79 +1,107 @@
 import { create } from 'zustand';
-import { createApi } from './services/api';
-import { setWithExpiry, getWithExpiry } from './utils/useLocalStorage';
+import { createApi, setUnauthorizedHandler } from './services/api';
 
-// 1. State Arayüzünü Tanımlıyoruz
+/**
+ * Oturum yönetimi (güvenli sürüm)
+ *
+ * - Token tarayıcıda TUTULMAZ: giriş başarılıysa API token'ı HttpOnly çereze yazar; JavaScript bu çereze erişemez
+ *   (XSS ile çalınamaz). Tarayıcı çerezi her API isteğinde kendisi gönderir (api.ts → withCredentials).
+ * - Kullanıcı bilgisi (id, ad, roleId, moduleRoles, userType, il...) localStorage'da TUTULMAZ; yalnızca bellekte durur ve
+ *   her açılışta sunucudan alınır: GET api/User/me. Böylece tarayıcıda değiştirilemez; değiştirilse bile sunucu kendi
+ *   kayıtlarına göre yetki ve kapsam uygular.
+ * - Şifre adres satırında gitmez: giriş POST + istek gövdesi.
+ */
+
+/** Sunucunun döndürdüğü oturum bilgisi (api/User/me). */
+export interface SessionUser {
+  id: number;
+  fullName: string;
+  email: string;
+  /** userLogin | branchLogin | universiteLogin | memberLogin */
+  userType: string;
+  /** user | member */
+  principalType: string;
+  roleId: number;
+  moduleRoles?: string | null;
+  countryId?: number | null;
+  provinceId?: number | null;
+  phone?: string | null;
+  countryCode?: string | null;
+  fullAccess: boolean;
+}
+
 interface AuthState {
+  /** SessionUser | null — mevcut ekranlarla uyum için gevşek tip (alanlar SessionUser ile aynı). */
   currentUser: any;
+  /** Giriş / çıkış isteği sürüyor */
   loading: boolean;
   isLoggedIn: boolean;
+  /** Oturum sunucudan kontrol edildi mi (ilk /me isteği bitti mi). Bitmeden giriş sayfasına yönlendirme yapılmaz. */
+  authChecked: boolean;
   login: (email: string, password: string, loginType: string, dutyId?: string, userType?: string) => Promise<boolean>;
   memberLogin: (email: string, password: string) => Promise<boolean>;
-  logout: (onLogout?: () => void) => void;
+  /** Kullanıcının "Çıkış yap" işlemi: oturum hemen kapanır, sunucuda çerez silinir (bir kez). */
+  logout: (onLogout?: () => void) => Promise<void>;
+  /** Oturum düştü (401): yalnızca yerelde kapatılır, sunucuya istek atılmaz. Birden fazla 401 tek işleme iner. */
+  sessionExpired: () => void;
+  /** Eski kodla uyumluluk: token artık çerezde, JavaScript'e verilmez → her zaman null. */
   getCurrentToken: () => string | null;
-  initializeAuth: () => void; // useEffect yerine ilk yüklemede tetiklenecek fonksiyon
+  /** Oturumu sunucudan yükler (GET api/User/me). Aynı anda birden fazla çağrı tek isteğe iner. */
+  initializeAuth: (force?: boolean) => Promise<void>;
 }
 
 const api = createApi();
+const controller = () => import.meta.env.VITE_APP_API_USER_CONTROLLER;
 
-// 2. İlk Yükleme Esnasında LocalStorage Kontrolü
-const getInitialUser = () => {
-  const storedUser = getWithExpiry("currentUser");
-  if (storedUser) {
-    try {
-      return JSON.parse(storedUser);
-    } catch {
-      localStorage.removeItem("currentUser");
-    }
-  }
-  return null;
-};
+let pendingMe: Promise<void> | null = null;
+let pendingLogout: Promise<void> | null = null;
 
-const initialUser = getInitialUser();
+const unwrap = (res: any) => res?.data?.data ?? res?.data?.Data ?? null;
 
-// 3. Zustand Store Oluşturulması
 export const useAuthStore = create<AuthState>((set, get) => ({
-  currentUser: initialUser,
-  loading: false, // İlk kullanıcı senkron alındığı için direkt false başlatılabilir
-  isLoggedIn: !!initialUser,
+  currentUser: null,
+  loading: false,
+  isLoggedIn: false,
+  authChecked: false,
 
-  // Uygulama ayağa kalktığında veya sayfa değiştiğinde güncelliği korumak için opsiyonel tetikleyici
-  initializeAuth: () => {
-    const storedUser = getWithExpiry('currentUser');
-    if (storedUser) {
+  initializeAuth: (force = false) => {
+    if (typeof window === 'undefined') return Promise.resolve();
+    if (!force && get().authChecked) return Promise.resolve();
+    if (pendingMe) return pendingMe;
+    pendingMe = (async () => {
       try {
-        const user = JSON.parse(storedUser);
-        set({ currentUser: user, isLoggedIn: true, loading: false });
-      } catch (error) {
-        console.error('Error parsing stored user:', error);
-        localStorage.removeItem('currentUser');
-        set({ currentUser: null, isLoggedIn: false, loading: false });
+        const res = await api.get(`/${controller()}/me`);
+        const user = unwrap(res) as SessionUser | null;
+        set({ currentUser: user, isLoggedIn: !!user });
+      } catch {
+        // 401: oturum yok / süresi dolmuş
+        set({ currentUser: null, isLoggedIn: false });
+      } finally {
+        set({ authChecked: true });
+        pendingMe = null;
       }
-    } else {
-      set({ loading: false });
-    }
+    })();
+    return pendingMe;
   },
 
-  login: async (email, password, loginType, dutyId, userType) => {
+  // loginType: ekranda kullanılan giriş türü (userLogin | branchLogin | universiteLogin)
+  // userType : API'ye giden giriş türü (branchLogin | universiteLogin); yönetim girişinde boş
+  login: async (email, password, _loginType, dutyId, userType) => {
     set({ loading: true });
     try {
-      const response = await api.get(
-        `/${import.meta.env.VITE_APP_API_USER_CONTROLLER}/userLogin?email=${email}&password=${password}&dutyId=${dutyId || ''}&loginType=${userType || ""}`
-      );
-      const getUser = response.data;
-      getUser.data["userType"] = loginType;
-
-      if (getUser?.errors) {
-        throw new Error('Kullanıcı bulunamadı veya şifre yanlış.');
-      }
-
-      setWithExpiry('currentUser', JSON.stringify(getUser.data), 86400000 * 7); // 1 hafta
-      set({ currentUser: getUser.data, isLoggedIn: true });
+      const res = await api.post(`/${controller()}/login`, {
+        email: email.trim(),
+        password,
+        dutyId: dutyId || null,
+        loginType: userType || null,
+      });
+      const user = unwrap(res) as SessionUser | null;
+      if (!user) throw new Error('Kullanıcı bulunamadı veya şifre yanlış.');
+      set({ currentUser: user, isLoggedIn: true, authChecked: true });
       return true;
-    } catch (error: any) {
-      localStorage.removeItem('currentUser');
-      set({ currentUser: null, isLoggedIn: false });
-      return !!error?.data;
+    } catch {
+      set({ currentUser: null, isLoggedIn: false, authChecked: true });
+      return false;
     } finally {
       set({ loading: false });
     }
@@ -82,40 +110,41 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   memberLogin: async (email, password) => {
     set({ loading: true });
     try {
-      const response = await api.get(
-        `/${import.meta.env.VITE_APP_API_USER_CONTROLLER}/memberLogin?email=${email}&password=${password}`
-      );
-      const getUser = response.data;
-      getUser.data["userType"] = "memberLogin";
-
-      if (getUser?.errors) {
-        throw new Error('Kullanıcı bulunamadı veya şifre yanlış.');
-      }
-
-      setWithExpiry('currentUser', JSON.stringify(getUser.data), 86400000 * 7 * 4); // 4 hafta/ 1 ay
-      set({ currentUser: getUser.data, isLoggedIn: true });
+      const res = await api.post(`/${controller()}/memberLogin`, { email: email.trim(), password });
+      const user = unwrap(res) as SessionUser | null;
+      if (!user) throw new Error('Kullanıcı bulunamadı veya şifre yanlış.');
+      set({ currentUser: user, isLoggedIn: true, authChecked: true });
       return true;
-    } catch (error: any) {
-      localStorage.removeItem('currentUser');
-      set({ currentUser: null, isLoggedIn: false });
-      return !!error?.data;
+    } catch {
+      set({ currentUser: null, isLoggedIn: false, authChecked: true });
+      return false;
     } finally {
       set({ loading: false });
     }
   },
 
   logout: (onLogout) => {
-    localStorage.removeItem('currentUser');
-    set({ currentUser: null, isLoggedIn: false });
-    
-    // Eğer dışarıdan bir yönlendirme aksiyonu gönderildiyse çalıştır
-    if (onLogout) {
-      onLogout();
-    }
+    // Aynı anda gelen çağrılar tek çıkışa iner (çift tıklama vb.)
+    if (pendingLogout) return pendingLogout.then(() => onLogout?.());
+    // Önce yerel oturum kapanır: sayfa hemen kaldırılır, açık ekranlar yeni istek atmaz
+    set({ currentUser: null, isLoggedIn: false, authChecked: true });
+    pendingLogout = (async () => {
+      try {
+        await api.post(`/${controller()}/logout`, {});
+      } catch { /* çerez yine de süresi dolunca geçersiz olur */ }
+      finally { pendingLogout = null; }
+    })();
+    return pendingLogout.then(() => onLogout?.());
   },
 
-  getCurrentToken: () => {
-    // get() fonksiyonu store'un o anki güncel durumuna erişmemizi sağlar
-    return get().currentUser?.token || null;
+  sessionExpired: () => {
+    // Zaten kapalıysa (ör. aynı anda dönen birden fazla 401) hiçbir şey yapma
+    if (!get().isLoggedIn && !get().currentUser) return;
+    set({ currentUser: null, isLoggedIn: false, authChecked: true });
   },
+
+  getCurrentToken: () => null,
 }));
+
+// Tüm servislerdeki 401 yanıtları tek merkezden: sunucuya logout isteği atmadan oturumu kapat
+setUnauthorizedHandler(() => useAuthStore.getState().sessionExpired());

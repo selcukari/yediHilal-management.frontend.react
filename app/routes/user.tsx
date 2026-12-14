@@ -98,7 +98,7 @@ export default function User() {
      phone: item.phone,
      dateOfBirth: item.dateOfBirth ? item.dateOfBirth.toString() : '',
      isActive: item.isActive,
-     password: item.password,
+     password: "", // sifre alanı boş bırakılıyor, kullanıcıya yeni şifre girişi yaptırılacak
      moduleRoles: item.moduleRoles,
      roleId: item.roleId.toString(),
      districtId: item.districtId?.toString(),

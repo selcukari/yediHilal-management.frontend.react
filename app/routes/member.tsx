@@ -124,7 +124,7 @@ export default function Member() {
       fullName: item.fullName,
       identificationNumber: item.identificationNumber,
       email: item.email,
-      password: item.password,
+      password: '', // şifre sunucudan gelmez; boş bırakılırsa değişmez
       countryCode: item.countryCode,
       phone: item.phone,
       dateOfBirth: item.dateOfBirth ? item.dateOfBirth.toString() : '',

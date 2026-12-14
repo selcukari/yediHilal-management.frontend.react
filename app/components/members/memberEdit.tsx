@@ -351,8 +351,8 @@ const MemberEdit = forwardRef<MemberEditDialogControllerRef, MemberEditProps>(({
           </Grid.Col>
           <Grid.Col span={6}>
             <PasswordInput
-              label="Şifre"
-              placeholder="Şifreniz"
+              label="Yeni şifre"
+              placeholder="Değiştirmek istemiyorsanız boş bırakın"
               mt="md"
               {...form.getInputProps('password')}
             />

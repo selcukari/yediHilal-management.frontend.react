@@ -15,9 +15,8 @@ import { Layout as AppLayout, MemberLayout, BranchLayout, UniversityBranchLayout
 import { CustomLayout } from './components';
 import ProtectedRoute from './protectedRoute'
 import type { Route } from "./+types/root";
-import { Container, Title, Text, Button, Group, Stack, Code, Alert } from '@mantine/core';
+import { Container, Title, Text, Button, Group, Stack, Code, Alert, LoadingOverlay } from '@mantine/core';
 import { IconAlertCircle, IconHome } from '@tabler/icons-react';
-import { getWithExpiry } from './utils/useLocalStorage';
 import "./app.css";
 import { SignalRProvider } from './context/SignalRContext';
 import { theme } from './theme';
@@ -39,7 +38,8 @@ export const links: Route.LinksFunction = () => [
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      // Oturum / yetki hatalarında (401, 403) tekrar deneme yapılmaz
+      retry: (failureCount, error: any) => failureCount < 1 && error?.status !== 401 && error?.status !== 403,
       refetchOnWindowFocus: false,
       staleTime: 1000 * 60 * 5, // 5 dakika
     },
@@ -75,21 +75,40 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 const PUBLIC_PATHS = ['/memberCreate', '/privacyPolicy'];
+const LOGIN_PATHS = ['/loginSelection', '/userLogin', '/memberLogin', '/branchLogin', '/universiteLogin'];
 
 function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { currentUser, isLoggedIn } = useAuthStore();
+  const { currentUser, isLoggedIn, authChecked, initializeAuth } = useAuthStore();
 
   // State + effect yerine doğrudan türetilen değer (path değişince de güncel kalır)
   const showRoleLayout = !PUBLIC_PATHS.includes(location.pathname);
 
+  // Oturum sunucudan alınır (HttpOnly çerez → GET api/User/me); localStorage kullanılmaz
   useEffect(() => {
-    // Kullanıcı giriş yapmamışsa login selection'a yönlendir
-    if (!isLoggedIn) {
+    initializeAuth();
+  }, [initializeAuth]);
+
+  useEffect(() => {
+    // Oturum kontrolü bitmeden yönlendirme yapılmaz (sayfa yenilemede giriş ekranı yanıp sönmesin)
+    if (!authChecked) return;
+    if (!isLoggedIn && !PUBLIC_PATHS.includes(location.pathname) && !LOGIN_PATHS.includes(location.pathname)) {
       navigate('/loginSelection', { replace: true });
     }
-  }, [isLoggedIn, navigate]);
+  }, [authChecked, isLoggedIn, navigate, location.pathname]);
+
+  // Oturum kapandığında (çıkış / 401) önbellekteki veriler silinir; başka kullanıcı girişinde eski veri görünmez
+  useEffect(() => {
+    if (authChecked && !isLoggedIn) queryClient.clear();
+  }, [authChecked, isLoggedIn]);
+
+  // Oturum yoksa korumalı sayfa hiç çizilmez: sayfa ve bileşenleri istek atmaz, giriş ekranına yönlendirme yapılır
+  const loggedOutOnProtectedPage = authChecked && !isLoggedIn && showRoleLayout && !LOGIN_PATHS.includes(location.pathname);
+
+  if ((!authChecked && showRoleLayout) || loggedOutOnProtectedPage) {
+    return <LoadingOverlay visible zIndex={1000} overlayProps={{ radius: 'sm', blur: 2 }} loaderProps={{ color: 'pink', type: 'bars' }} />;
+  }
 
   // Layout seçimi için fonksiyon
   const renderLayout = () => {
@@ -188,11 +207,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const is404 = status === 404;
 
   const goToHomeDefault = () => {
-    let user = null;
-    const storedUser = getWithExpiry('currentUser');
-    if (storedUser) {
-      user = JSON.parse(storedUser);
-    }
+    // Kullanıcı bilgisi bellekte (sunucudan alınan oturum); localStorage'da tutulmuyor
+    const user = useAuthStore.getState().currentUser;
 
     switch (user?.userType) {
       case "memberLogin":

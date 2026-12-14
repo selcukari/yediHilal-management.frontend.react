@@ -110,7 +110,8 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
       fullName: (value) => (value.trim().length < 5 ? 'İsim en az 5 karakter olmalı' : null),
       dutiesIds: (value) => ((value && value?.length >= 1) || isDisabledRoleComponent ? null : 'Görev en az 1 tane olmalı'),
       provinceId: (value) => (value ? null : 'İl alanı zorunlu'),
-      password: (value) => (value.trim().length < 5 ? 'Şifre en az 5 karakter olmalı' : null),
+      // Boş = mevcut şifre korunur; doluysa en az 5 karakter
+      password: (value) => (value && value.trim().length > 0 && value.trim().length < 5 ? 'Şifre en az 5 karakter olmalı' : null),
       identificationNumber: (value) => {
         if (!value?.trim()) return null;
         // Sadece rakam kontrolü
@@ -419,9 +420,8 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
 
           <Grid.Col span={6}>
             <PasswordInput
-              label="Şifre"
-              placeholder="Şifre giriniz"
-              required
+              label="Yeni şifre"
+              placeholder="Değiştirmek istemiyorsanız boş bırakın"
               {...form.getInputProps('password')}
             />
           </Grid.Col>

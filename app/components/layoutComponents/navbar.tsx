@@ -51,7 +51,7 @@ export function Navbar({ opened, toggle }: NavbarProps) {
           phone: getUser.phone,
           dateOfBirth: getUser.dateOfBirth ? getUser.dateOfBirth.toString() : '',
           isActive: getUser.isActive,
-          password: getUser.password,
+          password: '',
           moduleRoles: getUser.moduleRoles,
           roleId: getUser.roleId?.toString(),
           districtId: getUser.districtId?.toString(), 

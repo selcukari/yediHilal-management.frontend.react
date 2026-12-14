@@ -122,6 +122,7 @@ const MemberEditPage = () => {
 
         form.setValues({
           ...memberData,
+          password: '', // şifre sunucudan gelmez; boş bırakılırsa değişmez
           typeIds: memberData.typeIds.toString(),
           sancaktarGorev: memberData.sancaktarGorev ?? "",
           referenceId: memberData.referenceId ? memberData.referenceId.toString() : '',
@@ -131,6 +132,7 @@ const MemberEditPage = () => {
         });
         form.setInitialValues({
           ...memberData,
+          password: '',
           typeIds: memberData.typeIds.toString(),
           sancaktarGorev: memberData.sancaktarGorev ?? "",
           referenceId: memberData.referenceId ? memberData.referenceId.toString() : '',
@@ -313,8 +315,8 @@ const MemberEditPage = () => {
               </Grid.Col>
               <Grid.Col span={6}>
                 <PasswordInput
-                  label="Şifre"
-                  placeholder="Şifre giriniz"
+                  label="Yeni şifre"
+                  placeholder="Değiştirmek istemiyorsanız boş bırakın"
                   value={form.values.password}
                   {...form.getInputProps('password')}
                 />
