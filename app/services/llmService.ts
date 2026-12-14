@@ -7,7 +7,7 @@ export function useLlmService(controller: string) {
 
   const getMembersByText = async (searchText: string) => {
 
-    try {
+    try {  // yapay zeka ile filtreleme yapılıyor
       const res = await api.get(`/${controller}/getMembersByText`,{
         params: { searchText },
       });

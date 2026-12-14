@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { IconSearch, IconFilter, IconEdit, IconTrash, IconPlus, IconCalendar, IconPhoneCall, IconId } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import {
@@ -39,17 +39,34 @@ interface Column {
   header: string;
 }
 
+/** Temsilcilik / üniversite başkanı üye tipi: Görevli */
+const DUTY_MEMBER_TYPE_ID = '10';
+
+/** Admin olmayan girişte (temsilcilik / üniversite) üye listesinin zorunlu kısıtları: kendi ülkesi, ili ve Görevli üye tipi. */
+function restrictedFilter(user: any, dutyMemberTypeId: string): Partial<filterModels> {
+  if (!user || user.userType === 'userLogin') return {};
+  return {
+    typeIds: [dutyMemberTypeId],
+    countryId: user.countryId?.toString() || null,
+    provinceIds: user.provinceId ? [user.provinceId.toString()] : null,
+  };
+}
+
 export default function Member() {
   const { isLoggedIn, currentUser } = useAuthStore();
   const queryClient = useQueryClient();
   const [isDisabledDeleteAction, setDisabledDeleteAction]= useState(false);
+  const [isDisabledAramaTakipAction, setDisabledAramaTakipAction]= useState(false);
   const [selectedCountry, setSelectedCountry] = useState<string | null | undefined>(null);
-  const [filterModel, setFilterModel] = useState<filterModels>({ isActive: true, countryId: '1', dateRange: [null, null] });
+  const [filterModel, setFilterModel] = useState<filterModels>(() => ({
+    isActive: true, countryId: '1', dateRange: [null, null],
+    ...restrictedFilter(currentUser, DUTY_MEMBER_TYPE_ID), // temsilcilik / üniversite girişinde ilk istekten itibaren kısıtlı
+  }));
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null); // Silinecek öğenin ID'sini tut
   const [selectedCountryName, setSelectedCountryName] = useState<string>('Türkiye'); // Yeni state
   const [selectedMemberTypeName, setSelectedMemberTypeName] = useState<string[]>([]);
   const [selectedProvinceNames, setSelectedProvinceNames] = useState<string[]>([]); // Yeni state
-  const [dutyMemberTypeId, setDutyMemberTypeId] = useState<string>('10');
+  const dutyMemberTypeId = DUTY_MEMBER_TYPE_ID;
   const [visible, { open, close }] = useDisclosure(false);
   
   const [rowHeaders, setRowHeaders] = useState([
@@ -79,19 +96,18 @@ export default function Member() {
 
   const service = useMemberService(import.meta.env.VITE_APP_API_BASE_CONTROLLER);
 
-  const isUserAdmin = useMemo(() => {
-    const result = currentUser?.userType === 'userLogin';
+  const isUserAdmin = currentUser?.userType === 'userLogin';
 
-    if (!result) {
-      setFilterModel((prev) => ({
-        ...prev,
-        typeIds: [dutyMemberTypeId],
-        countryId: currentUser?.countryId?.toString() || null,
-        provinceIds: currentUser?.provinceId ? [currentUser.provinceId.toString()] : null,
-      }));
+  // Oturum sonradan yüklenirse / değişirse kısıtlı alanlar filtreye yeniden yazılır (render sırasında state değiştirilmez)
+  useEffect(() => {
+    if (!currentUser || isUserAdmin) return;
+    setFilterModel((prev) => ({ ...prev, ...restrictedFilter(currentUser, dutyMemberTypeId) }));
+  }, [currentUser, isUserAdmin, dutyMemberTypeId]);
+
+  useEffect(() => {
+    if(currentUser && isUserAdmin &&  (currentUser?.roleId == 1 || currentUser?.moduleRoles?.includes('finance'))) {
+      setDisabledAramaTakipAction(true);
     }
-
-    return result;
   }, [currentUser]);
 
   const renderBoolean = (value: boolean) => {
@@ -162,15 +178,19 @@ export default function Member() {
   };
 
   // TanStack Query Entegrasyonu
+  const membersKey = ['members', currentUser?.userType ?? null, currentUser?.id ?? null, filterModel.isActive];
   const { data: resultData = [], isLoading, refetch } = useQuery({
-    queryKey: ['members', filterModel.isActive], // Sadece aktiflik durumu veya filtre tetiklemesine bağlı anahtar
+    // Anahtar oturum sahibini de içerir: admin ile çekilen liste üniversite / temsilcilik girişinde önbellekten gösterilmez
+    queryKey: membersKey,
     queryFn: async () => {
+      // Admin değilse ülke / il / üye tipi her istekte oturumdan zorlanır (bileşenler filtreyi temizlese bile)
+      const model = isUserAdmin ? filterModel : { ...filterModel, ...restrictedFilter(currentUser, dutyMemberTypeId) };
       const params = {
-        ...filterModel,
-        provinceIds: (filterModel.provinceIds && filterModel.provinceIds?.length > 0) ? filterModel.provinceIds?.join(",") : undefined,
-        typeIds: (filterModel.typeIds && filterModel.typeIds?.length > 0) ? filterModel.typeIds?.join(",") : undefined,
-        searchText: (filterModel.searchText && filterModel.searchText.length > 3 ? filterModel.searchText.trim() : undefined),
-        programTypeId: filterModel.programTypeId ? parseInt(filterModel.programTypeId) : null 
+        ...model,
+        provinceIds: (model.provinceIds && model.provinceIds?.length > 0) ? model.provinceIds?.join(",") : undefined,
+        typeIds: (model.typeIds && model.typeIds?.length > 0) ? model.typeIds?.join(",") : undefined,
+        searchText: (model.searchText && model.searchText.length > 3 ? model.searchText.trim() : undefined),
+        programTypeId: model.programTypeId ? parseInt(model.programTypeId) : null 
       };
 
       const getMembers = await service.members(params);
@@ -186,7 +206,7 @@ export default function Member() {
       
       return [];
     },
-    enabled: isLoggedIn, // Kullanıcı giriş yaptıysa otomatik tetiklenir
+    enabled: isLoggedIn && !!currentUser, // Oturum bilgisi yüklenince tetiklenir
     staleTime: 60 * 60 * 1000, // 60 dakika boyunca veriyi taze kabul et
   });
 
@@ -204,7 +224,7 @@ export default function Member() {
          phoneWithCountryCode: (item.countryCode && item.phone) ? `${item.countryCode}${item.phone}` : undefined
        }));
 
-      queryClient.setQueryData(['members', filterModel.isActive], filteredData);
+      queryClient.setQueryData(membersKey, filteredData);
     } else {
       toast.info('Arama sonucunda üye bulunamadı.');
     }
@@ -485,13 +505,14 @@ export default function Member() {
                     />
                   </Flex>
                 </Grid.Col>
+                {isDisabledAramaTakipAction && 
                 <Grid.Col span={{ base: 6, sm: 3, md: 2}}>
                   <Flex  mih={50}  gap="md"  justify="flex-start"  align="flex-end"  direction="row"  wrap="wrap">
                     <Button leftSection={<IconPhoneCall size={14} />} onClick={() => phoneCallTrackingRef.current?.open()}>
                       Arama Takip Olş.
                     </Button>
                   </Flex>
-                </Grid.Col>
+                </Grid.Col>}
               </Grid>
             </Paper>
           </div>
@@ -521,8 +542,12 @@ export default function Member() {
         <MemberAdd ref={memberAddRef} onSaveSuccess={handleSaveSuccess} />
         <MemberEdit ref={memberEditRef} onSaveSuccess={handleSaveSuccess} />
         <PhoneCallTrackingSend ref={phoneCallTrackingRef} onSaveSuccess={handleSaveSuccess} />
-        <MemberChatBotAi onSaveSuccess={handleSaveSuccess} />
-        <MemberChatBotFilterAi onFilterApply={handleAiFilterApply} />
+        { isUserAdmin && (
+          <MemberChatBotAi onSaveSuccess={handleSaveSuccess} />
+        )}
+        { isUserAdmin && (
+          <MemberChatBotFilterAi onFilterApply={handleAiFilterApply} />
+        )}
       </Container>
   );
 }

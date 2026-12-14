@@ -23,7 +23,7 @@ export default function UserLogin() {
   });
 
   const handleSubmit = async (values: typeof form.values) => {
-    const branchDutyId = "19"; // sube baskanı görevi id'si
+    const branchDutyId = "19"; // sube/temsilci baskanı görevi id'si
     try {
       open()
       const response = await login(values.email, values.password, "branchLogin", branchDutyId, "branchLogin");

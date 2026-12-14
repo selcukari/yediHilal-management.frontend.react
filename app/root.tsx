@@ -126,7 +126,7 @@ function AppContent() {
             </ProtectedRoute>
           </BranchLayout>
         );
-      case "universityBranchLogin":
+      case "universiteLogin":
         return (
           <UniversityBranchLayout>
             <ProtectedRoute>

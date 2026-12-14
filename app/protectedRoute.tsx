@@ -17,7 +17,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
     if (!isLoggedIn) {
       // Sadece giriş yapmamış kullanıcıları login'e yönlendir
-      if(["/userLogin", "/memberLogin", "/branchLogin","/universityBranchLogin"].includes(location.pathname)) {
+      if(["/userLogin", "/memberLogin", "/branchLogin","/universiteLogin"].includes(location.pathname)) {
       navigate(location.pathname)
 
         return;

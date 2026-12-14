@@ -92,7 +92,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         throw new Error('Kullanıcı bulunamadı veya şifre yanlış.');
       }
 
-      setWithExpiry('currentUser', JSON.stringify(getUser.data), 86400000 * 7);
+      setWithExpiry('currentUser', JSON.stringify(getUser.data), 86400000 * 7 * 4); // 4 hafta/ 1 ay
       set({ currentUser: getUser.data, isLoggedIn: true });
       return true;
     } catch (error: any) {

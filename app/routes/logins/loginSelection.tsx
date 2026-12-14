@@ -56,7 +56,7 @@ export default function LoginSelection() {
           <Button
             size="xxl"
             leftSection={<IconSchool size={24} />}
-            onClick={() => navigate('/universityBranchLogin')} // Bu route'u oluşturmanız gerekecek
+            onClick={() => navigate('/universiteLogin')} // Bu route'u oluşturmanız gerekecek
             variant="outline"
             color="gray"
             w={200}

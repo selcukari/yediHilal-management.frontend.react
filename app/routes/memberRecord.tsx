@@ -21,7 +21,7 @@ export default function MemberRecord() {
   const { currentUser } = useAuthStore();
   // Backend kuralıyla aynı: roleId 2/3 olan kullanıcılar modül anahtarına göre, diğer yöneticiler tam yetkili
   const has = useMemo(() => {
-    const full = currentUser && currentUser.roleId !== 2 && currentUser.roleId !== 3;
+    const full = currentUser && currentUser.roleId == 1;
     const roles: string = currentUser?.moduleRoles ?? '';
     return (...keys: string[]) => !!full || keys.some((k) => roles.split(/[,; |]+/).map((x) => x.replace(/["[\]]/g, '')).includes(k));
   }, [currentUser]);

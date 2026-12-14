@@ -37,7 +37,7 @@ export const requestStatusLabels: Record<StockRequestStatus, string> = { pending
 
 /** Oturumdaki panelin talep kanalı (temsilcilik / üniversite / yönetim). */
 export const requestChannelOf = (userType?: string | null): StockRequestChannel =>
-  userType === 'universityBranchLogin' ? 'university' : userType === 'branchLogin' ? 'branch' : 'user';
+  userType === 'universiteLogin' ? 'university' : userType === 'branchLogin' ? 'branch' : 'user';
 
 const clean = (p: Record<string, any>) => Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 

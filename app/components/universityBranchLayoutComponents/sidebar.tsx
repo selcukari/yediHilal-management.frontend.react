@@ -9,6 +9,7 @@ import {
 } from '@tabler/icons-react';
 import { useNavigate, useLocation } from 'react-router';
 import { useAuthStore } from '~/authContext';
+import { toast } from '~/utils/toastMessages';
 
 interface SidebarProps {
   active: string;
@@ -40,11 +41,11 @@ const menuItems: MenuItem[] = [
   {
     icon: IconSchool,
     label: 'Üniversite Yönetimi',
-    key: 'universityBranch',
+    key: 'universityBranch-user',
     link: '/university-branches',
   },
   // Ürün talebi: talep stok birimine (Gelen Talepler) düşer, sonuç bu ekranda görünür
-  { icon: IconClipboardList, label: 'Stok Yönetimi', key: 'stock', link: '/stockManagements',
+  { icon: IconClipboardList, label: 'Stok Yönetimi', key: 'stockRequest', link: '/requestStocks',
      children: [
       { label: 'Ürün Taleplerim', key: 'requestStock', link: '/requestStocks' },
      ],
@@ -191,7 +192,13 @@ export function Sidebar({ active, setActive }: SidebarProps) {
 
     setActive(key);
 
-    navigate(link);
+    if(currentUser.moduleRoles?.includes(key)) {
+      navigate(link);
+      return;
+    }
+
+    toast.warning('Bu işlem için yetkiniz bulunmamaktadır.');
+    return; 
   };
 
   return (
