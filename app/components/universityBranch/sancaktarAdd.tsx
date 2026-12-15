@@ -132,10 +132,10 @@ const SancaktarAdd = forwardRef<SancaktarAddDialogControllerRef, SancaktarAddPro
   
       const getMembers = await service.members(params);
       
-      if (getMembers) {
+      if (getMembers && getMembers.length > 0) {
         setSancaktarData(getMembers.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName, phone: i.phone ?? "" })));
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getMembers?.errors?.length > 0 ? getMembers.errors[0] : 'Hiçbir veri yok!'}`);
         setSancaktarData([]);
       }
     } catch (error: any) {
@@ -147,10 +147,10 @@ const SancaktarAdd = forwardRef<SancaktarAddDialogControllerRef, SancaktarAddPro
       
       const getBranchDuties = await serviceBranchDuty.getUserDuties();
       
-      if (getBranchDuties) {
+      if (getBranchDuties && getBranchDuties.length > 0) {
         setUserDutyData(getBranchDuties);
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getBranchDuties?.errors?.length > 0 ? getBranchDuties.errors[0] : 'Hiçbir veri yok!'}`);
         setUserDutyData([]);
       }
     } catch (error: any) {

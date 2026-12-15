@@ -173,11 +173,11 @@ export default function Vehicle() {
     try {
       const getVehicles = await service.getVehicles();
       
-      if (getVehicles) {
+      if (getVehicles && getVehicles.length > 0) {
         setVehicleData(getVehicles);
       
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getVehicles?.errors?.length > 0 ? getVehicles.errors[0] : 'Araçlar yüklenemedi!'}`);
         setVehicleData([]);
       }
     } catch (error: any) {

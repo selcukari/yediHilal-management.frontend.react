@@ -9,6 +9,7 @@ import {
 import { useNavigate, useLocation } from 'react-router';
 import { useAuthStore } from '~/authContext';
 import { toast } from '~/utils/toastMessages';
+import { canAccessPath } from '../../utils/routePermissions';
 interface SidebarProps {
   active: string;
   setActive: (key: string) => void;
@@ -192,9 +193,9 @@ export function Sidebar({ active, setActive }: SidebarProps) {
       return;
     }
 
-    setActive(key);
-
-    if(currentUser.moduleRoles?.includes(key)) {
+    // Yetki kuralı tek yerde: utils/routePermissions.ts (URL elle yazıldığında ProtectedRoute da aynı kuralı kullanır)
+    if (canAccessPath(link, currentUser) || key === 'member') {
+      setActive(key);
       navigate(link);
       return;
     }

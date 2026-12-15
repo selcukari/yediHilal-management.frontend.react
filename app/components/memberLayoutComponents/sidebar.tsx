@@ -8,6 +8,8 @@ import {
 } from '@tabler/icons-react';
 import { useNavigate, useLocation } from 'react-router';
 import { useAuthStore } from '~/authContext';
+import { toast } from '../../utils/toastMessages';
+import { canAccessPath } from '../../utils/routePermissions';
 
 interface SidebarProps {
   active: string;
@@ -162,8 +164,13 @@ export function Sidebar({ active, setActive }: SidebarProps) {
       return;
     }
 
-    setActive(key);
+    // Yetki kuralı tek yerde: utils/routePermissions.ts
+    if (!canAccessPath(link, currentUser)) {
+      toast.warning('Bu işlem için yetkiniz bulunmamaktadır.');
+      return;
+    }
 
+    setActive(key);
     navigate(link);
   };
 

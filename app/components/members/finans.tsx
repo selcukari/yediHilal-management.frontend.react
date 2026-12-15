@@ -93,7 +93,7 @@ export const FinanceModal = ({ opened, onClose, memberId, memberFullName }: Fina
       }
 
       const getFinansByUserId = await service.finansByUserId(memberId);
-      if (getFinansByUserId) {
+      if (getFinansByUserId && getFinansByUserId.length > 0) {
         const getStatusText = (status: string) => {
           if (status === 'completed') return 'Ödendi';
           if (status === 'pending') return 'Bekliyor';
@@ -108,7 +108,7 @@ export const FinanceModal = ({ opened, onClose, memberId, memberFullName }: Fina
           transactionDate: formatDate(finans.transactionDate, dateFormatStrings.dateTimeFormatWithoutSecond),
         }));
       }
-      toast.info('Hiçbir veri yok!');
+      toast.info(`${getFinansByUserId?.errors?.length > 0 ? getFinansByUserId.errors[0] : 'Hiçbir veri yok!'}`);
       return [];
     },
     staleTime: 1000 * 60 * 60 * 24, // Veriyi 1 gün güncel kabul et, gereksiz API isteklerini önle

@@ -10,6 +10,7 @@ import {
 import { useNavigate, useLocation } from 'react-router';
 import { useAuthStore } from '~/authContext';
 import { toast } from '../../utils/toastMessages';
+import { canAccessPath } from '../../utils/routePermissions';
 
 interface SidebarProps {
   active: string;
@@ -259,30 +260,18 @@ export function Sidebar({ active, setActive }: SidebarProps) {
       return;
     }
 
-    setActive(key);
-
     if(key == 'memberCreate') {
+      setActive(key);
       navigate(link);
       return;
     }
 
-    // Yeni stok ekranları: stok modül yetkilerinden biri yeterli (backend StockManagementController ile aynı anahtarlar)
-    const stockScreens = ['stock-requests', 'stock-warehouses', 'stock-items', 'stock-status', 'stock-movements', 'stock-loans', 'stock-reports', 'stock-consumption'];
-    // Üniversite Birimi ve Temsilcilik ekranları: alan yetkilerinden biri yeterli (backend OrganizationController ile aynı anahtarlar; teşkilat kapsamı sunucuda)
-    const hasUniversity = key.startsWith('university-') && ['universityBranch', 'universityView', 'universityPersonnel'].some((k) => currentUser.moduleRoles?.includes(k));
-    const hasBranch = (key === 'branch' || key === 'branch-settings') && ['branch', 'branchView', 'branchPersonnel'].some((k) => currentUser.moduleRoles?.includes(k));
-    const hasStock = stockScreens.includes(key) && ['stock', 'stockView', 'stockOperate', 'stockCorrect'].some((k) => currentUser.moduleRoles?.includes(k));
-    // Rapor ekranları: "report" modül yetkisi yeterli (backend ReportController ile aynı anahtar)
-    const hasReport = key.startsWith('report-') && currentUser.moduleRoles?.includes('report');
-    if(hasStock || hasUniversity || hasBranch || hasReport || currentUser.moduleRoles?.includes(key)) {
-      navigate(link);
-      return;
-    }
-
-    if (![1].includes(currentUser?.roleId)) { // admin degilse ve yetkisi yoksa uyarı ver
+    // Yetki kuralı tek yerde: utils/routePermissions.ts (URL elle yazıldığında ProtectedRoute da aynı kuralı kullanır)
+    if (!canAccessPath(link, currentUser)) {
       toast.warning('Bu işlem için yetkiniz bulunmamaktadır.');
       return;
     }
+    setActive(key);
     navigate(link);
   };
 

@@ -10,6 +10,7 @@ import {
 import { useNavigate, useLocation } from 'react-router';
 import { useAuthStore } from '~/authContext';
 import { toast } from '~/utils/toastMessages';
+import { canAccessPath } from '../../utils/routePermissions';
 
 interface SidebarProps {
   active: string;
@@ -190,9 +191,8 @@ export function Sidebar({ active, setActive }: SidebarProps) {
       return;
     }
 
-    setActive(key);
-
-    if(currentUser.moduleRoles?.includes(key)) {
+    if (canAccessPath(link, currentUser || key === 'member')) {
+      setActive(key);
       navigate(link);
       return;
     }

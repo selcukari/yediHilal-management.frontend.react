@@ -62,14 +62,14 @@ export default function DocumentTracking() {
     queryKey: ['documentTrackings'],
     queryFn: async () => {
       const getDocumentTrackings = await service.getDocumentTrackings();
-      if (getDocumentTrackings) {
+      if (getDocumentTrackings && getDocumentTrackings.length > 0) {
         return getDocumentTrackings.map((documentTracking: DocumentTrackingType) => ({
           ...documentTracking,
           updateDate: documentTracking.updateDate ? formatDate(documentTracking.updateDate, dateFormatStrings.defaultDateFormat) : null,
           createDate: documentTracking.createDate ? formatDate(documentTracking.createDate, dateFormatStrings.dateTimeFormatWithoutSecond) : null,
         }));
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getDocumentTrackings?.errors?.length > 0 ? getDocumentTrackings.errors[0] : 'Evrak takibi verileri yüklenemedi!'}`);
         return [];
       }
     },

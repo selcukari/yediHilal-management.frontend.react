@@ -92,11 +92,11 @@ export default function Meeting() {
 
       const getMeetings = await service.getMeetings();
       
-      if (getMeetings) {
+      if (getMeetings && getMeetings.length > 0) {
         setMeetingData(getMeetings)
       
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getMeetings?.errors?.length > 0 ? getMeetings.errors[0] : 'Hiçbir veri yok!'}`);
         setMeetingData([]);
       }
     } catch (error: any) {

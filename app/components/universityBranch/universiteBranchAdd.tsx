@@ -159,9 +159,9 @@ const UniversityBranchAdd = forwardRef<UniversityBranchAddDialogControllerRef, U
         countryId: "1",
         isActive: true,
       }
-      const getUsers: any[] | null = await serviceUser.users(params);
+      const getUsers: any[] | null | any = await serviceUser.users(params);
       
-      if (getUsers) {
+      if (getUsers && getUsers.length > 0) {
         const newUsers = getUsers.map(u => ({
           ...u,
           duties: u.duties ? last(JSON.parse(u.duties as string)) : { ids: "", names: "" }
@@ -169,7 +169,7 @@ const UniversityBranchAdd = forwardRef<UniversityBranchAddDialogControllerRef, U
 
         setUserData(newUsers.filter(u => u.duties?.ids?.includes(branchHeadDutyId))?.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getUsers?.errors?.length > 0 ? getUsers.errors[0] : 'Hiçbir veri yok!'}`);
         setUserData([]);
       }
     } catch (error: any) {

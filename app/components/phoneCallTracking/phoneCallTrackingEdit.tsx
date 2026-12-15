@@ -97,12 +97,12 @@ const PhoneCallTrackingEdit = forwardRef<PhoneCallTrackingEditDialogControllerRe
         countryId: "1",
         isActive: true,
       }
-      const getUsers: any[] | null = await serviceUser.users(params);
+      const getUsers: any[] | null | any = await serviceUser.users(params);
       
-      if (getUsers) {
+      if (getUsers && getUsers.length > 0) {
         setUserData(getUsers.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getUsers?.errors?.length > 0 ? getUsers.errors[0] : 'Hiçbir veri yok!'}`);
         setUserData([]);
       }
     } catch (error: any) {

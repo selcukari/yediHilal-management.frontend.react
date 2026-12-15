@@ -44,14 +44,14 @@ export default function MeetingType() {
     queryKey: ['meetingTypes'],
     queryFn: async () => {
       const getDuties = await service.getMeetingTypes();
-      if (getDuties) {
+      if (getDuties && getDuties.length > 0) {
         return getDuties.map((duty: MeetingType) => ({
           id: duty.id,
           name: duty.name,
           isActive: duty.isActive
         }));
       }
-      toast.info('Hiçbir veri yok!');
+      toast.info(`${getDuties?.errors?.length > 0 ? getDuties.errors[0] : 'Toplantı türleri yüklenemedi!'}`);
       return [];
     },
     staleTime: 1000 * 60 * 60 * 24, // Veriyi 1 gün güncel kabul et, gereksiz API isteklerini önle

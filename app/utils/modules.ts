@@ -1,5 +1,5 @@
-export const modulesMockData = [
-   { key: 'member', url: '/', label: 'Üye Modül' },
+export const modulesMockData = [ 
+  //  { key: 'member', url: '/', label: 'Üye Modül' },
    { key: 'user', url: '/users', label: 'Kullanıcı Modül' },
    { key: 'finance', url: '/finance-overview', label: 'Maliye Modül' },
    { key: 'project', url: '/projects', label: 'Proje Modül' },

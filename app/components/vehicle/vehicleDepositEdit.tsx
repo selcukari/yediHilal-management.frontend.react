@@ -190,14 +190,14 @@ const VehicleDepositEdit = forwardRef<VehicleDepositEditDialogControllerRef, Veh
         isActive: true,
       }
 
-      const getVehicles: VehicleData[] | null = await serviceVehicle.getVehicles();
+      const getVehicles: VehicleData[] | null | any = await serviceVehicle.getVehicles();
       const getUsers = await serviceUser.users(params);
       
-      if (getVehicles && getUsers) {
+      if (getVehicles && getUsers && getVehicles.length > 0 && getUsers.length > 0) {
         setVehicleData(getVehicles.map(i => ({ id: i.id.toString(), plate: i.plate, mileage: i.mileage || 0, fuelLevel: i.fuelLevel || '1/2' })));
         setUserData(getUsers.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getVehicles?.errors?.length > 0 ? getVehicles.errors[0] : 'Araçlar yüklenemedi!'}`);
         setVehicleData([]);
         setUserData([]);
       }

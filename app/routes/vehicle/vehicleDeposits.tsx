@@ -139,11 +139,11 @@ export default function VehicleDeposit() {
     try {
       const getVehicleDeposits = await service.getVehicleDeposits();
       
-      if (getVehicleDeposits) {
+      if (getVehicleDeposits && getVehicleDeposits.length > 0) {
         setVehicleDepositData(getVehicleDeposits);
       
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getVehicleDeposits?.errors?.length > 0 ? getVehicleDeposits.errors[0] : 'Araç emanetleri yüklenemedi!'}`);
         setVehicleDepositData([]);
       }
     } catch (error: any) {
