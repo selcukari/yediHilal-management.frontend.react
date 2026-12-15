@@ -122,7 +122,7 @@ const MemberEditPage = () => {
 
         form.setValues({
           ...memberData,
-          password: '', // şifre sunucudan gelmez; boş bırakılırsa değişmez
+          password: '',
           typeIds: memberData.typeIds.toString(),
           sancaktarGorev: memberData.sancaktarGorev ?? "",
           referenceId: memberData.referenceId ? memberData.referenceId.toString() : '',
