@@ -119,7 +119,7 @@ export default function Mail() {
 
       const getFinances = await service.getFinances(filterModel);
       const getFinanceCurrentBalance: FinanceCurrentBalanceType = await service.getFinanceCurrentBalance();
-      if (getFinances) {
+      if (getFinances && getFinances.length > 0) {
         setResultData(getFinances.map((finance: any) => ({
           id: finance.id,
           sender: finance.sender,
@@ -139,7 +139,7 @@ export default function Mail() {
         setFinanceCurrentBalance(getFinanceCurrentBalance);
        
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getFinances?.errors?.length > 0 ? getFinances.errors[0] : 'Hiçbir veri yok!'}`);
 
         setResultData([]);
         setFinanceCurrentBalance(null);

@@ -126,7 +126,7 @@ const PhoneCallTrackingSend = forwardRef<PhoneCallTrackingSendDialogControllerRe
 
     try {
       const getMembers = await service.members(params);
-      if (getMembers) {
+      if (getMembers && getMembers.length > 0) {
         setResultData(getMembers.map((item: any) => ({
           ...item,
           createdDate: formatDate(item.createdDate, dateFormatStrings.dateTimeFormatWithoutSecond),
@@ -134,7 +134,7 @@ const PhoneCallTrackingSend = forwardRef<PhoneCallTrackingSendDialogControllerRe
         })));
 
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getMembers?.errors?.length > 0 ? getMembers.errors[0] : 'arama takip yüklenemedi!'}`);
         setResultData([]);
       }
     } catch (error: any) {
@@ -152,11 +152,11 @@ const PhoneCallTrackingSend = forwardRef<PhoneCallTrackingSendDialogControllerRe
 
       const getphoneCallTrackings = await servicePhoneCall.getPhoneCallTrackings(responsibleId);
       
-      if (getphoneCallTrackings) {
+      if (getphoneCallTrackings && getphoneCallTrackings.length > 0) {
         setResultDataPhoneCall(getphoneCallTrackings);
        
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getphoneCallTrackings?.errors?.length > 0 ? getphoneCallTrackings.errors[0] : 'Hiçbir veri yok!'}`);
 
         setResultDataPhoneCall([]);
       }

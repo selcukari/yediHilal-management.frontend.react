@@ -71,14 +71,14 @@ const ProjectEdit = forwardRef<ProjectEditDialogControllerRef, UserEditProps>(({
     
     if (!connection) return;
 
-    connection.on('ReceiveValueCreated', (data: any) => {
+    connection.on('ReceiveValueUpdated', (data: any) => {
       
       // Toast veya state güncellemesi
       toast.success('İşlem başarılı! ' + data.valueName);
     });
   
     // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
-    return () => connection.off('ReceiveValueCreated');
+    return () => connection.off('ReceiveValueUpdated');
   }, [connection]);
 
   const openDialog = (value: FormValues) => {

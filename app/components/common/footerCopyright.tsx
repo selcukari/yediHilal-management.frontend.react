@@ -8,7 +8,7 @@ export function FooterCopyright() {
       <Anchor href="http://mimnunlabs.com/" target="_blank" rel="noopener noreferrer" size="sm" inherit>
         mimnunlabs
       </Anchor>
-      {' sevgiyle geliştirildi.'}
+      {' ❤️ sevgiyle geliştirildi.'}
     </Text>
   );
 }

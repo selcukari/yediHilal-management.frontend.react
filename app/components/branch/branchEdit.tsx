@@ -158,10 +158,7 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
       branchSancaktars: sancaktarUserData ? JSON.stringify(sancaktarUserData) : ""
     });
 
-    if (result === true) {
-
-      toast.success('İşlem başarılı!');
-      
+    if (result === true) {      
       // onSaveSuccess event'ini tetikle
       if (onSaveSuccess) {
         onSaveSuccess();

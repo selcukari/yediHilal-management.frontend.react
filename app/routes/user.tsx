@@ -214,7 +214,7 @@ export default function User() {
     try {
 
       const getUsers = await service.users(params);
-      if (getUsers) {
+      if (getUsers && getUsers.length > 0) {
         setResultData(getUsers.map((item: any) => ({
           ...item,
           createdDate: formatDate(item.createdDate, dateFormatStrings.dateTimeFormatWithoutSecond),
@@ -224,7 +224,7 @@ export default function User() {
         })));
        
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getUsers?.errors?.length > 0 ? getUsers.errors[0] : 'Kullanıcılar yüklenemedi!'}`);
 
         setResultData([]);
       }

@@ -78,8 +78,6 @@ const BranchEdit = forwardRef<DocumentTrackingEditDialogControllerRef, DocumentT
     },
     onSuccess: (result: any) => {
       if (result === true) {
-        toast.success('İşlem başarılı!');
-
         queryClient.invalidateQueries({ queryKey: ['documentTrackings'] });
 
         if (onSaveSuccess) onSaveSuccess();

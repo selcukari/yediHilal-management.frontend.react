@@ -222,7 +222,7 @@ export default function Branch() {
      try {
       const headId = !isUserAdmin ? currentUser.id as number : undefined;
       const getBranches = await service.getBranches(headId);
-      if (getBranches) {
+      if (getBranches && getBranches.length > 0) {
         setResultData(getBranches.map((branch: BranchType) => ({
           ...branch,
           openingDate: branch.openingDate ? formatDate(branch.openingDate, dateFormatStrings.defaultDateFormat) : null,
@@ -230,7 +230,7 @@ export default function Branch() {
         })));
        
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getBranches?.errors?.length > 0 ? getBranches.errors[0] : 'Hiçbir veri yok!'}`);
 
         setResultData([]);
       }

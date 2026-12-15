@@ -110,7 +110,7 @@ export default function Mail() {
      try {
 
       const getSmss = await service.getSms(params);
-      if (getSmss) {
+      if (getSmss && getSmss.length > 0) {
         setResultData(getSmss.map((sms: any) => ({
           id: sms.id,
           message: sms.message,
@@ -122,7 +122,7 @@ export default function Mail() {
         })));
        
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getSmss?.errors?.length > 0 ? getSmss.errors[0] : 'Hiçbir veri yok!'}`);
 
         setResultData([]);
       }

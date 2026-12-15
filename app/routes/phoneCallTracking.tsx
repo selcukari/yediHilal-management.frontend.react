@@ -153,7 +153,7 @@ export default function DocumentTracking() {
       const responsibleId = !isUserAdmin ? currentUser.id as number : undefined;
 
       const getphoneCallTrackings = await service.getPhoneCallTrackings(responsibleId);
-      if (getphoneCallTrackings) {
+      if (getphoneCallTrackings && getphoneCallTrackings.length > 0) {
         setResultData(getphoneCallTrackings.map((phoneCallTracking: PhoneCallTrackingType) => ({
           ...phoneCallTracking,
           members: phoneCallTracking.members ? JSON.parse(phoneCallTracking.members) : [] as any[],
@@ -162,7 +162,7 @@ export default function DocumentTracking() {
         })));
        
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getphoneCallTrackings?.errors?.length > 0 ? getphoneCallTrackings.errors[0] : 'Hiçbir veri yok!'}`);
 
         setResultData([]);
       }

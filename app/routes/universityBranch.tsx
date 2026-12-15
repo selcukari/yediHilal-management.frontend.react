@@ -185,14 +185,14 @@ export default function Duty() {
      try {
       const headId = !isUserAdmin ? currentUser.id as number : undefined;
       const getUniversityBranches = await service.getUniversityBranches(headId);
-      if (getUniversityBranches) {
+      if (getUniversityBranches && getUniversityBranches.length > 0) {
         setResultData(getUniversityBranches.map((UniversityBranch: UniversityBranchType) => ({
           ...UniversityBranch,
           createDate: UniversityBranch.createDate ? formatDate(UniversityBranch.createDate, dateFormatStrings.dateTimeFormatWithoutSecond) : null,
         })));
        
       } else {
-        toast.info('Hiçbir veri yok!');
+        toast.info(`${getUniversityBranches?.errors?.length > 0 ? getUniversityBranches.errors[0] : 'Hiçbir veri yok!'}`);
 
         setResultData([]);
       }
