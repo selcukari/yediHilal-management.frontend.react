@@ -55,7 +55,7 @@ const menuItems: MenuItem[] = [
   //     { icon: IconPhoneCall, label: 'Arama Takip', key: 'phoneCallTracking', link: '/phoneCallTrackings' },
   //   ], 
   // },
-  { icon: IconUser, label: 'Kullanıcı Yönetimi', key: 'user', link: '/users' },
+  // { icon: IconUser, label: 'Kullanıcı Yönetimi', key: 'user', link: '/users' },
 ];
 
 // Recursive function to find all menu items including nested children
