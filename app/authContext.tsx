@@ -38,8 +38,8 @@ interface AuthState {
   isLoggedIn: boolean;
   /** Oturum sunucudan kontrol edildi mi (ilk /me isteği bitti mi). Bitmeden giriş sayfasına yönlendirme yapılmaz. */
   authChecked: boolean;
-  login: (email: string, password: string, loginType: string, dutyId?: string, userType?: string) => Promise<boolean>;
-  memberLogin: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string, loginType: string, dutyId?: string, userType?: string) => Promise<boolean|any>;
+  memberLogin: (email: string, password: string) => Promise<boolean|any>;
   /** Kullanıcının "Çıkış yap" işlemi: oturum hemen kapanır, sunucuda çerez silinir (bir kez). */
   logout: (onLogout?: () => void) => Promise<void>;
   /** Oturum düştü (401): yalnızca yerelde kapatılır, sunucuya istek atılmaz. Birden fazla 401 tek işleme iner. */
@@ -99,9 +99,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (!user) throw new Error('Kullanıcı bulunamadı veya şifre yanlış.');
       set({ currentUser: user, isLoggedIn: true, authChecked: true });
       return true;
-    } catch {
+    } catch (error: any) {
       set({ currentUser: null, isLoggedIn: false, authChecked: true });
-      return false;
+      return error;
     } finally {
       set({ loading: false });
     }
@@ -115,9 +115,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (!user) throw new Error('Kullanıcı bulunamadı veya şifre yanlış.');
       set({ currentUser: user, isLoggedIn: true, authChecked: true });
       return true;
-    } catch {
+    } catch (error: any) {
       set({ currentUser: null, isLoggedIn: false, authChecked: true });
-      return false;
+      return error;
     } finally {
       set({ loading: false });
     }
