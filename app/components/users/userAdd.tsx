@@ -155,12 +155,7 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
   // --- 2. USER ADD MUTATION (useMutation) ---
   const addUserMutation = useMutation({
     mutationFn: async (values: FormValues) => {
-      const newDuty = {
-        ids: values.dutiesIds?.toString() ?? "",
-        authorizedPersonId: currentUser?.id,
-        authorizedPersonName: currentUser?.fullName,
-        createDate: formatDate(new Date().toISOString(), dateFormatStrings.dateTimeFormatWithoutSecond)
-      };
+   
 
       const newMemberValue = {
         ...values,
@@ -170,7 +165,6 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
         districtId: values.districtId ? parseInt(values.districtId) : undefined,
         countryId: values.countryId ? parseInt(values.countryId) : undefined,
         roleId: values.roleId ? parseInt(values.roleId) : undefined,
-        duties: JSON.stringify([newDuty]),
         dutyIds: values.dutiesIds ? values.dutiesIds.toString() : '',
       };
 

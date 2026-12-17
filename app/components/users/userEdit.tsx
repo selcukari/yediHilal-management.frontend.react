@@ -18,10 +18,6 @@ import { UserDutySelect } from '../addOrEdit/userDutySelect';
 import { formatDate } from '../../utils/formatDate';
 import { dateFormatStrings } from '../../utils/dateFormatStrings';
 import { useAuthStore } from '~/authContext';
-import { MenuActionButton } from '../../components'
-import { type ColumnDefinition, type ValueData } from '../../utils/repor/exportToExcel';
-import { type PdfTableColumn } from '../../utils/repor/exportToPdf';
-import { calculateColumnWidthMember } from '../../utils/repor/calculateColumnWidth';
 import { useSignalR } from '../../context/SignalRContext';
 interface DutiesType {
   ids: string;
@@ -148,32 +144,6 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
       return () => connection.off('ReceiveValueUpdated');
     }, [connection]);
 
-  const [rowDutyHeaders, setRowDutyHeaders] = useState<TableHeader[]>([
-    { field: 'names', header: 'Görevi' },
-    { field: 'createDate', header: 'Görev Atama Kayıt' },
-    { field: 'authorizedPersonName', header: 'Atayan Kişi' },
-  ]);
-
-  const rowsDutyTable = resultDutyData?.map((item, index) => (
-    <Table.Tr key={index}>
-      {rowDutyHeaders.map((header) => {
-        if (header.field === 'authorizedPersonName') {
-          return (
-            <Table.Td key={header.field}>
-              {item["authorizedPersonName"] && item["authorizedPersonName"]}
-            </Table.Td>
-          );
-        }
-
-        return (
-          <Table.Td key={header.field}>
-            {item[header.field] || '-'}
-          </Table.Td>
-        );
-      })}
-    </Table.Tr>
-  ));
-
   const openDialog = (value: FormValues) => {
 
     if (value) {
@@ -192,27 +162,13 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
   }
 
   const isDisabledRoleComponent = useMemo(() => {
-    return [1, 2].includes(currentUser?.roleId || 0); // admin and senior roleIds
+    return ![1, 2].includes(currentUser?.roleId || 0); // admin and senior roleIds
   }, [currentUser?.roleId]);
 
   const handleSubmit = async (values: FormValues) => {
     setIsDisabledSubmit(true);
 
-    const isChangeDuty = areNumberSequencesEqual(values.dutiesIds,
-      resultDutyData[resultDutyData?.length -1]?.ids)
 
-    // Yeni görev verisi
-    const newDuty = {
-      ids: values.dutiesIds?.toString() ?? "",
-      authorizedPersonId: currentUser?.id,
-      authorizedPersonName: currentUser?.fullName,
-      createDate: formatDate(new Date().toISOString(), dateFormatStrings.dateTimeFormatWithoutSecond)
-    };
-
-    // Eğer görev değişmişse, yeni görevi ekle
-    if (!isChangeDuty) {
-      resultDutyData.push(newDuty);
-    }
 
     const newUserValue = {
       ...omit(['createdDate', 'updateDate', 'dutiesIds'], values),
@@ -222,7 +178,7 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
       districtId: values.districtId ? parseInt(values.districtId) : undefined,
       countryId: values.countryId ? parseInt(values.countryId) : undefined,
       roleId: values.roleId ? parseInt(values.roleId) : undefined,
-      duties: resultDutyData ? JSON.stringify(resultDutyData) : undefined,
+      // duties: resultDutyData ? JSON.stringify(resultDutyData) : undefined,
       dutyIds: values.dutiesIds ? values.dutiesIds.toString() : '',
     }
 
@@ -285,29 +241,6 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
     openDialog,
     close,
   }));
-
-   // useMemo hook'u ile sütunları önbelleğe alıyoruz
-  const pdfTableColumns = useMemo((): PdfTableColumn[] => {
-    const newCols: TableHeader[] = rowDutyHeaders;
-    return newCols.map(col => ({
-      key: col.field,
-      title: col.header,
-      // İsteğe bağlı olarak genişlik ayarları ekleyebilirsiniz
-      width: calculateColumnWidthMember(col.field) // Özel genişlik hesaplama fonksiyonu
-    }));
-  }, [rowDutyHeaders]);
-
-  const excelTableColumns = useMemo((): ColumnDefinition[] => {
-    const newCols: TableHeader[] = rowDutyHeaders;
-    return newCols.map(col => ({
-      key: col.field as keyof ValueData,
-      header: col.header,
-      // İsteğe bağlı olarak genişlik ayarları ekleyebilirsiniz
-    }));
-  }, [rowDutyHeaders]);
-  const reportTitle = (): string => {
-    return `${form.values.fullName } kullanıcı Geçmiş Görev Raporu`; 
-  }
 
   // raportdata
   const raportProjectData = useMemo(() => {
@@ -473,59 +406,8 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
               {...form.getInputProps('deleteMessageTitle')}
             />
           </Grid.Col>
-          {rowsDutyTable?.length > 0 &&
-          <Grid.Col span={{ base: 12, sm: 6, md: 4}}>
-            <Flex
-            mih={50}
-            gap="md"
-            justify="flex-end"
-            align="flex-end"
-            direction="row"
-            wrap="wrap"
-          >
-            <MenuActionButton
-            reportTitle={reportTitle()}
-            excelColumns={excelTableColumns}
-            valueData={raportProjectData}
-            pdfColumns={pdfTableColumns}
-            type={2}
-            isMailDisabled={true}
-            isSmsDisabled={true}
-            isWhatsAppDisabled={true}
-            />
-          </Flex>
-          </Grid.Col>
-          }
-          {/* dagişen duty(görev) listesi */}
-          {rowsDutyTable?.length > 0 &&
-          <Flex
-            mih={50}
-            gap="md"
-            justify="center"
-            align="center"
-            direction="row"
-            wrap="wrap">
-            <Grid.Col span={12}>
-            <Paper shadow="xs" p="lg" withBorder>
-              <Stack gap="md">
-                <Title order={2}>Son Görevler</Title>
-                <Table.ScrollContainer minWidth={500} maxHeight={700}>
-                  <Table striped highlightOnHover withColumnBorders>
-                    <Table.Thead>
-                      <Table.Tr>
-                        {rowDutyHeaders.map((header) => (
-                          <Table.Th key={header.field}>{header.header}</Table.Th>
-                        ))}
-                      </Table.Tr>
-                    </Table.Thead>
-                    <Table.Tbody>{rowsDutyTable}</Table.Tbody>
-                  </Table>
-                </Table.ScrollContainer>
-              </Stack>
-            </Paper>
-          </Grid.Col>
-          </Flex>
-          }
+         
+        
 
           <Grid.Col span={6} offset={4}>
             <Button variant="filled" size="xs" radius="xs" mr={2} onClick={dialogClose} leftSection={<IconCancel size={14} />}color="red">
