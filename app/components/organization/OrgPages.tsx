@@ -34,7 +34,7 @@ export function NoAccess({ error }: { error?: any }) {
 export function PageTitle({ title, sub, right }: { title: string; sub?: React.ReactNode; right?: React.ReactNode }) {
   return (
     <Group justify="space-between" align="flex-end" wrap="wrap">
-      <div><Title order={2}>{title}</Title>{sub && <Text size="sm" c="dimmed">{sub}</Text>}</div>
+      <div><Title order={2}>{title}</Title>{sub && <Text size="sm" c="dimmed" component="div">{sub}</Text>}</div>
       {right}
     </Group>
   );

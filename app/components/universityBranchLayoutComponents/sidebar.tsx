@@ -5,7 +5,7 @@ import {
 import {
   IconUsers, IconFileCheck, IconClipboardList,
   IconChevronRight, IconChevronDown, IconUser,
-  IconSchool, IconCalendarTime,
+  IconSchool, IconCalendarTime, IconSpeakerphone,
 } from '@tabler/icons-react';
 import { useNavigate, useLocation } from 'react-router';
 import { useAuthStore } from '~/authContext';
@@ -51,6 +51,7 @@ const menuItems: MenuItem[] = [
       { label: 'Ürün Taleplerim', key: 'requestStock', link: '/requestStocks' },
      ],
    },
+  { icon: IconSpeakerphone, label: 'Duyurular', key: 'announcement', link: '/announcements' },
   // { label: 'Finans Yönetimi', key: 'finance', link: '/financeManagements',
   //   children: [
   //     { icon: IconCoin, label: 'Finans', key: 'finance', link: '/finances' },

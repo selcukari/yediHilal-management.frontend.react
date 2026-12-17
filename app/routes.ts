@@ -32,5 +32,7 @@ export default [
   route("stock-reports", "routes/inventory/reports.tsx"), route("stock-consumption", "routes/inventory/consumption.tsx"),
   // Ürün talepleri: talep eden (temsilcilik / üniversite paneli) ve Gelen Talepler (stok yetkilisi)
   route("requestStocks", "routes/inventory/myRequests.tsx"), route("stock-requests", "routes/inventory/requests.tsx"),
+  // Duyurular: üye paneli listeler (il filtresi); diğer paneller "announcement" modülü ile yönetir (yetki: backend AnnouncementController)
+  route("announcements", "routes/announcement.tsx"),
 ] satisfies RouteConfig;
 

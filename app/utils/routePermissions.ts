@@ -80,6 +80,9 @@ const USER_LOGIN_RULES: RouteRule[] = [
   // Ayarlar
   { paths: ['/settings-userDuty'], modules: ['userDuty'] },
   { paths: ['/settings-meetingType'], modules: ['meetingType'] },
+
+  // Duyurular
+  { paths: ['/announcements'], modules: ['announcement'] },
 ];
 
 // Temsilcilik paneli (branchLogin) — branchLayoutComponents/sidebar.tsx menüsü
@@ -91,6 +94,7 @@ const BRANCH_LOGIN_RULES: RouteRule[] = [
   { paths: ['/meetings'], modules: ['meeting'] },
   { paths: ['/requestStocks'], modules: ['stockRequest', 'requestStock'] },
   { paths: ['/users'], modules: ['user'] },
+  { paths: ['/announcements'], modules: ['announcement'] },
 ];
 
 // Üniversite paneli (universiteLogin) — universityBranchLayoutComponents/sidebar.tsx menüsü
@@ -102,12 +106,15 @@ const UNIVERSITY_LOGIN_RULES: RouteRule[] = [
   { paths: ['/meetings'], modules: ['meeting'] },
   { paths: ['/requestStocks'], modules: ['stockRequest', 'requestStock'] },
   { paths: ['/users'], modules: ['user'] },
+  { paths: ['/announcements'], modules: ['announcement'] },
 ];
 
 // Üye paneli (memberLogin) — memberLayoutComponents/sidebar.tsx menüsü (modül kontrolü yok)
 const MEMBER_LOGIN_RULES: RouteRule[] = [
   { paths: ['/member-for-memberUser'], modules: null },
   { paths: ['/finances'], modules: null },
+  // Duyurular: üyeler için yetki yok, herkes görür (yalnızca liste + il filtresi)
+  { paths: ['/announcements'], modules: null },
 ];
 
 const PANELS: Record<string, PanelConfig> = {

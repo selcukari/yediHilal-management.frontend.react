@@ -4,11 +4,11 @@ import { forwardRef, useImperativeHandle, useState, useRef, useEffect, useMemo }
 import { useDisclosure } from '@mantine/hooks';
 import { last, clone, omit } from 'ramda';
 import { DateInput } from '@mantine/dates';
-import { Modal, TextInput, Button, Stack,ActionIcon, Group, Textarea, Title, Table, Paper, Grid, Flex,
-  Tooltip, Switch, Select } from '@mantine/core';
+import { Modal, TextInput, Button, Stack, Textarea, Grid, Flex,
+  Switch, Select } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { subDays } from 'date-fns';
-import { IconCancel, IconCheck, IconCalendar, IconTrash, IconPlus } from '@tabler/icons-react';
+import { IconCancel, IconCheck, IconCalendar } from '@tabler/icons-react';
 import { isEquals } from '~/utils/isEquals';
 import { DistrictSelect } from '../addOrEdit/districtSelect';
 import { ProvinceSelect } from '../addOrEdit/provinceSelect';
@@ -18,9 +18,6 @@ import { useBranchService } from '../../services/branchService';
 import { toast } from '../../utils/toastMessages';
 import { FileUpload } from '../fileInput';
 import { DayRenderer } from '../../components';
-import SancaktarAdd, { type SancaktarAddDialogControllerRef } from './sancaktarAdd';
-import { dateFormatStrings } from '../../utils/dateFormatStrings';
-import { formatDate } from '../../utils/formatDate';
 import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
 
@@ -31,18 +28,6 @@ export type BranchEditDialogControllerRef = {
 
 interface UserAddProps {
   onSaveSuccess?: () => void; // Yeni prop
-}
-
-type SancaktarDataGorevatama = {
-  memberId: string;
-  memberFullName: string;
-  memberPhone?: string | null;
-  userDutyName: string;
-  userDutyId: string;
-  isActive: string;
-  actions?: any
-  createDate: string;
-  finisDate: string;
 }
 
 type FormValues = {
@@ -69,16 +54,12 @@ type GetUserData = {
   phone?: string;
   countryCode?: string;
 }
-interface TableHeader {
-  field: keyof SancaktarDataGorevatama;
-  header: string;
-}
+
 
 const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onSaveSuccess}, ref) => {
   const [isDisabledSubmit, setIsDisabledSubmit] = useState(false);
   const [opened, { open, close }] = useDisclosure(false);
   const [branchHeadUserData, setBranchHeadUserData] = useState<GetUserData[]>([]);
-  const [sancaktarUserData, setSancaktarUserData] = useState<SancaktarDataGorevatama[]>([]);
   const [branchHeadDutyId, setBranchHeadDutyIdDutyId] = useState<string>("19");
   const { currentUser } = useAuthStore();
   const connection = useSignalR();
@@ -86,7 +67,6 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
   const service = useBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   const serviceUser = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
 
-  const sancaktarAddRef = useRef<SancaktarAddDialogControllerRef>(null);
   const confirmModalRef = useRef<ConfirmModalRef>(null);
 
   const form = useForm<FormValues>({
@@ -155,7 +135,6 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
       rentalPrice: values.isRent ? values.rentalPrice : undefined,
       branchHeadId: values.branchHeadId as string,
       leaseAgreementDate: values.isRent ? values.leaseAgreementDate : null,
-      branchSancaktars: sancaktarUserData ? JSON.stringify(sancaktarUserData) : ""
     });
 
     if (result === true) {      
@@ -178,15 +157,6 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
       toast.error('Bir hata oluştu!');
     }
     setIsDisabledSubmit(false);
-  };
-
-  const handleSaveSuccessForSancaktar = (sancaktarData: SancaktarDataGorevatama) => {
-
-    setSancaktarUserData(prev => [
-      ...prev,
-      sancaktarData // eklemek istediğin nesne
-    ]);
-
   };
 
   const confirmDialogHandleConfirm = () => {
@@ -213,8 +183,6 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
     if (value) {
       fetchUsers();
       form.setValues(value);
-
-      setSancaktarUserData(value.branchSancaktars ? JSON.parse(value.branchSancaktars) : []);
 
       form.setInitialValues(clone(value));
       // Sonra form values'larını set et
@@ -253,74 +221,6 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
     openDialog,
     close,
   }));
-
-  useEffect(() => {
-
-  }, [sancaktarUserData])
-
-  const handleDeleteSancaktar = (memberId: string) => {
-    setSancaktarUserData(prev =>
-      prev.map(item =>
-        item.memberId == memberId
-          ? { ...item, isActive: "0", finisDate: new Date().toISOString() }
-          : item                      
-      )
-    );
-  }
-
-  const [rowSancaktarUserHeaders, setRowSancaktarUserHeaders] = useState<TableHeader[]>([
-    { field: 'memberFullName', header: 'İsim' },
-    { field: 'memberPhone', header: 'Telefon' }, 
-    { field: 'userDutyName', header: 'Görev-Birim' },
-    { field: 'createDate', header: 'Tarih' },
-    { field: 'actions', header: 'İşlemler' },
-  ]);
-
-  const rowsSancaktarUserTable = () => {
-    return sancaktarUserData?.filter((i: SancaktarDataGorevatama) => i.isActive == "1")?.map((item, index) => (
-      <Table.Tr key={`${item.memberId}-${index}`}>
-        {rowSancaktarUserHeaders.map((header) => {
-          if (header.field === 'memberPhone') {
-            return (
-              <Table.Td key={header.field}>
-                {`${item["memberPhone"]}`}
-              </Table.Td>
-            );
-          }
-          if (header.field === 'createDate') {
-            return (
-              <Table.Td key={header.field}>
-                {`${formatDate(item["createDate"], dateFormatStrings.dateTimeFormatWithoutSecond)}`}
-              </Table.Td>
-            );
-          }
-          if (header.field === 'actions') {
-            return (
-              <Table.Td key={header.field}>
-                <Group gap="xs">
-                  <Tooltip label="Sil">
-                  <ActionIcon 
-                    variant="light" 
-                    color="red"
-                    onClick={() => handleDeleteSancaktar(item.memberId)} hidden
-                  >
-                    <IconTrash size={16} />
-                  </ActionIcon>
-                  </Tooltip>
-                </Group>
-              </Table.Td>
-            );
-          }
-
-          return (
-            <Table.Td key={header.field}>
-              {item[header.field] || '-'}
-            </Table.Td>
-          );
-        })}
-      </Table.Tr>
-    ))
-  };
 
   return (<>
     <Modal
@@ -440,30 +340,6 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
               Aşağıdaki eski görevli listesi yalnızca bilgi amaçlıdır. <Anchor component={Link} to={`/branches/${form.values.id}?tab=yonetim`}>Yönetim ekranını aç</Anchor>
             </OrgAlert>
           </Grid.Col>
-          {/* dagişen sancaktar baskana baglı olanlar listesi */}
-          {(rowsSancaktarUserTable())?.length > 0 &&
-          <Flex mih={50} gap="md" justify="center" align="center" direction="row" wrap="wrap">
-            <Grid.Col span={12}>
-            <Paper shadow="xs" p="lg" withBorder>
-              <Stack gap="md">
-                <Title order={2}>Üyeler</Title>
-                <Table.ScrollContainer minWidth={500} maxHeight={700}>
-                  <Table striped highlightOnHover withColumnBorders>
-                    <Table.Thead>
-                      <Table.Tr>
-                        {rowSancaktarUserHeaders.map((header) => (
-                          <Table.Th key={header.field}>{header.header}</Table.Th>
-                        ))}
-                      </Table.Tr>
-                    </Table.Thead>
-                    <Table.Tbody>{rowsSancaktarUserTable()}</Table.Tbody>
-                  </Table>
-                </Table.ScrollContainer>
-              </Stack>
-            </Paper>
-          </Grid.Col>
-          </Flex>
-          }
           <Grid.Col span={6} offset={4}>
             <Button variant="filled" size="xs" radius="xs" mr={2} onClick={dialogClose} leftSection={<IconCancel size={14} />}color="red">
               İptal
@@ -478,7 +354,6 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
     </Modal>
       {/* confirm Dialog */}
     <ConfirmModal ref={confirmModalRef} onConfirm={confirmDialogHandleConfirm} onCancel={confirmDialogHandleCancel}/>
-    <SancaktarAdd  ref={sancaktarAddRef} onSaveSuccess={handleSaveSuccessForSancaktar}/>
   </>);
 });
 

@@ -39,7 +39,6 @@ type FormValues = {
   referenceId: string;
   typeIds: string;
   isActive: boolean;
-  sancaktarGorev?: string;
   isSms: boolean;
   isMail: boolean;
   countryId: string;
@@ -396,9 +395,6 @@ const MemberEdit = forwardRef<MemberEditDialogControllerRef, MemberEditProps>(({
               onChange={(value) => form.setFieldValue('createdDate', value)} locale="tr" renderDay={DayRenderer}
             />
            </Grid.Col>
-          {form.values.sancaktarGorev && <Grid.Col span={6}>
-            <Text>Şube/Teşkilat Görevi: {form.values.sancaktarGorev}</Text>
-          </Grid.Col> }
           <Grid.Col span={6} offset={4}>
             <Button variant="filled" size="xs" radius="xs" mr={2} onClick={dialogClose} leftSection={<IconCancel size={14} />}color="red">
               İptal

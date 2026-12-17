@@ -3,7 +3,7 @@ import {
   NavLink, Flex, Text, Stack, Divider, Group, ScrollArea, AppShell,
 } from '@mantine/core';
 import {
-  IconUsers, IconCoin,
+  IconUsers, IconCoin, IconSpeakerphone,
   IconChevronRight, IconChevronDown,
 } from '@tabler/icons-react';
 import { useNavigate, useLocation } from 'react-router';
@@ -26,6 +26,7 @@ interface MenuItem {
 
 const menuItems: MenuItem[] = [
   { icon: IconUsers, label: 'Üye Sayfası', key: 'memberForMemberUser', link: '/member-for-memberUser' },
+  { icon: IconSpeakerphone, label: 'Duyurular', key: 'announcement', link: '/announcements' },
   { label: 'Finans Yönetimi', key: 'finance', link: '/financeManagements',
     children: [
       { icon: IconCoin, label: 'Finans', key: 'finance', link: '/finances' },

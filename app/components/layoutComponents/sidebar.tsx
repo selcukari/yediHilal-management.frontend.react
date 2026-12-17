@@ -5,7 +5,7 @@ import {
 import {
   IconUser, IconMail, IconLibrary, IconUsers, IconSettings, IconMessage, IconExternalLink, IconFileCheck, IconCar, IconCoin, IconBubbleText,
   IconChevronRight, IconClipboardList, IconPhoneCall, IconBuilding, IconCalendarTime, IconSettingsAutomation, IconChevronDown, IconBuildings,
-  IconReport, IconSchool,
+  IconReport, IconSchool, IconSpeakerphone,
 } from '@tabler/icons-react';
 import { useNavigate, useLocation } from 'react-router';
 import { useAuthStore } from '~/authContext';
@@ -103,6 +103,7 @@ const menuItems: MenuItem[] = [
     ]
   },
   { icon: IconUser, label: 'Kullanıcı Yönetimi', key: 'user', link: '/users' },
+  { icon: IconSpeakerphone, label: 'Duyurular', key: 'announcement', link: '/announcements' },
   {
     icon: IconReport,
     label: 'Rapor Yönetimi',

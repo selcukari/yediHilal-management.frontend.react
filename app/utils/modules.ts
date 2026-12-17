@@ -24,4 +24,5 @@ export const modulesMockData = [
   { key: 'stockCorrect', url: '/stock-movements', label: "Stok Düzeltme / Ters Kayıt" },
   { key: 'stockOperate', url: '/stock-movements', label: "Stok İşlem (giriş, teslim, iade, transfer)" },
   { key: 'stockView', url: '/stock-status', label: "Stok Görüntüleme" },
+  { key: 'announcement', url: '/announcements', label: "Duyuru Yönetimi" },
 ];
