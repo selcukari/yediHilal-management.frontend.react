@@ -24,6 +24,8 @@ export default [
   route("finance-expenses", "routes/finance/expenses.tsx"), route("finance-accounts", "routes/finance/accounts.tsx"),
   route("finance-settings", "routes/finance/settings.tsx"), route("finance-ledger", "routes/finance/ledger.tsx"),
   route("finance-openitems", "routes/finance/openItems.tsx"), route("member-finance", "routes/finance/memberFinance.tsx"),
+  // Üye paneli: yalnızca giriş yapan üyenin finans kayıtları (yetki: backend MemberFinanceController)
+  route("my-finance", "routes/finance/myFinance.tsx"),
     // Stok ve Depo Yönetimi (yetki: backend StockManagementController + depo kapsamı)
   route("stock-warehouses", "routes/inventory/warehouses.tsx"), route("stock-warehouses/:id", "routes/inventory/warehouseDetail.tsx"),
   route("stock-items", "routes/inventory/items.tsx"), route("stock-items/:id", "routes/inventory/itemCard.tsx"),

@@ -29,7 +29,9 @@ const menuItems: MenuItem[] = [
   { icon: IconSpeakerphone, label: 'Duyurular', key: 'announcement', link: '/announcements' },
   { label: 'Finans Yönetimi', key: 'finance', link: '/financeManagements',
     children: [
-      { icon: IconCoin, label: 'Finans', key: 'finance', link: '/finances' },
+     // { icon: IconCoin, label: 'Finans', key: 'finance', link: '/finances' },
+      // Yalnızca üyenin kendi kayıtları (gelir / gider / alacak / borç)
+      { icon: IconCoin, label: 'Finans Bilgilerim', key: 'myFinance', link: '/my-finance' },
     ], 
   },
 ];

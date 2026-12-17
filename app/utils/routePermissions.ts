@@ -112,7 +112,9 @@ const UNIVERSITY_LOGIN_RULES: RouteRule[] = [
 // Üye paneli (memberLogin) — memberLayoutComponents/sidebar.tsx menüsü (modül kontrolü yok)
 const MEMBER_LOGIN_RULES: RouteRule[] = [
   { paths: ['/member-for-memberUser'], modules: null },
-  { paths: ['/finances'], modules: null },
+  //{ paths: ['/finances'], modules: null },
+  // Finans Bilgilerim: yalnızca üyenin kendi gelir / gider / alacak / borç kayıtları
+  { paths: ['/my-finance'], modules: null },
   // Duyurular: üyeler için yetki yok, herkes görür (yalnızca liste + il filtresi)
   { paths: ['/announcements'], modules: null },
 ];
