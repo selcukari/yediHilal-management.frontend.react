@@ -14,8 +14,8 @@ export default function UserLogin() {
 
   const form = useForm({
     initialValues: {
-      email: '',
-      password: '',
+      email: 'besow53889@elobits.com',
+      password: '1234567',
     },
     validate: {
       email: (value) => (/^\S+@\S+$/.test(value) ? null : 'Geçerli bir e-posta girin'),
@@ -28,15 +28,14 @@ export default function UserLogin() {
       open()
       const response = await login(values.email, values.password, "branchLogin", branchDutyId, "branchLogin");
 
-      if (response == true) {
+      if (response == true && !response?.data) {
         close()
         setTimeout(() => {
           navigate("/");
-          // window.location.reload(); // Sayfayı yenile ile gorunmeyen menuler gelmemesi icin
         }, 200);
       } else {
         close()
-        toast.error('Giriş başarısız. E-posta ve şifrenizi kontrol edin.');
+         toast.info(`${response?.errors?.length > 0 ? response.errors[0] : 'Giriş başarısız. E-posta ve şifrenizi kontrol edin.'}`);
       }
 
     } catch (error: any) {

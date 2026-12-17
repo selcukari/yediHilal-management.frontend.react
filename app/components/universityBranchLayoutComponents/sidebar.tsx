@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useOrganizationService } from '~/services/organizationService';
 import {
   NavLink, Flex, Text, Stack, Divider, Group, ScrollArea, AppShell,
 } from '@mantine/core';
@@ -39,12 +41,8 @@ const menuItems: MenuItem[] = [
     key: 'meeting',
     link: '/meetings',
   },
-  {
-    icon: IconSchool,
-    label: 'Üniversite Yönetimi',
-    key: 'universityBranch-user',
-    link: '/university-branches',
-  },
+  // Üniversite Birimi: üniversite girişinde yalnızca kullanıcının görevli olduğu teşkilat(lar) listelenir (Sidebar içinde doldurulur)
+  { icon: IconSchool, label: 'Üniversite Birimi', key: 'universityManagement', link: '/universityManagements', children: [] },
   // Ürün talebi: talep stok birimine (Gelen Talepler) düşer, sonuç bu ekranda görünür
   { icon: IconClipboardList, label: 'Stok Yönetimi', key: 'stockRequest', link: '/requestStocks',
      children: [
@@ -154,6 +152,15 @@ const RecursiveNavLink = ({
 export function Sidebar({ active, setActive }: SidebarProps) {
   const { isLoggedIn, currentUser } = useAuthStore();
   const [openedItems, setOpenedItems] = useState<string[]>([]);
+  const orgSvc = useOrganizationService('university');
+  const { data: myUnits } = useQuery({ queryKey: ['orgMyUnits', currentUser?.id], queryFn: () => orgSvc.myUnits(), enabled: !!isLoggedIn, staleTime: 60000 });
+  // Görevli olunan teşkilatlar menüde; başka teşkilat bağlantısı gösterilmez (sunucu da kapsam dışını reddeder)
+  const items = useMemo<MenuItem[]>(() => menuItems.map((m) => m.key !== 'universityManagement' ? m : {
+    ...m,
+    children: (myUnits ?? []).length > 0
+      ? (myUnits ?? []).map((u) => ({ label: u.displayName, key: `university-unit-${u.id}`, link: `/university-units/${u.id}` }))
+      : [{ label: 'Üniversite Kayıtları', key: 'university-branches', link: '/university-branches' }],
+  }), [myUnits]);
   
   const navigate = useNavigate();
   const location = useLocation();
@@ -161,14 +168,14 @@ export function Sidebar({ active, setActive }: SidebarProps) {
   // URL'e göre aktif menüyü belirle
   useEffect(() => {
     const currentPath = location.pathname;
-    const allItems = findAllMenuItems(menuItems);
+    const allItems = findAllMenuItems(items);
     const activeItem = allItems.find(item => item.link === currentPath);
     
     if (activeItem) {
       setActive(activeItem.key);
       
       // Aktif öğenin tüm parent'larını açık hale getir
-      const parentKeys = findParentKeys(menuItems, activeItem.key);
+      const parentKeys = findParentKeys(items, activeItem.key);
       setOpenedItems(prev => {
         const newOpenedItems = [...prev];
         parentKeys.forEach(key => {
@@ -179,7 +186,7 @@ export function Sidebar({ active, setActive }: SidebarProps) {
         return newOpenedItems;
       });
     }
-  }, [location.pathname, setActive]);
+  }, [location.pathname, setActive, items]);
 
   const handleMenuItemClick = (key: string, link: string, hasChildren: boolean = false) => {
     if (hasChildren) {
@@ -218,7 +225,7 @@ export function Sidebar({ active, setActive }: SidebarProps) {
             </Text>
           </Flex>
           
-          {menuItems.map((item) => (
+          {items.map((item) => (
             <RecursiveNavLink
               key={item.key}
               item={item}

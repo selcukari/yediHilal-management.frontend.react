@@ -23,7 +23,7 @@ export interface UnitDepartment { id: number; orgUnitId: number; orgUnitName: st
 export interface Title { id: number; domain: OrgDomain; name: string; levels: string[]; scope: 'org' | 'department' | 'any'; departmentId?: number | null; departmentName?: string | null; role: 'head' | 'deputy' | 'member'; capacity?: number | null; sortOrder: number; isActive: boolean; activeCount: number }
 export interface Period { id: number; domain: OrgDomain; name: string; startDate?: string | null; endDate?: string | null; orgUnitId?: number | null; orgUnitName?: string | null; isActive: boolean; rangeLabel: string }
 export interface Assignment {
-  id: number; domain: OrgDomain; memberId: number; memberName: string; orgUnitId: number; orgUnitName: string; orgLevel: string; levelLabel: string;
+  id: number; domain: OrgDomain; memberId: number; memberName: string; userId?: number | null; orgUnitId: number; orgUnitName: string; orgLevel: string; levelLabel: string;
   orgUnitDepartmentId?: number | null; departmentName?: string | null; titleId: number; titleName: string; titleRole: string; titleCapacity?: number | null;
   periodId?: number | null; periodName?: string | null; status: 'active' | 'ended'; startDate?: string | null; endDate?: string | null; rangeLabel: string;
   note?: string | null; previousAssignmentId?: number | null; previousMemberName?: string | null; source?: string | null; label: string; dateUncertain: boolean;
@@ -47,6 +47,12 @@ export interface Reference {
   id: number; memberId: number; memberName: string; referrerMemberId?: number | null; referrerName: string; referrerContact?: string | null;
   referenceDate?: string | null; description?: string | null; context: string; contextLabel: string; orgUnitName?: string | null; createdByName?: string | null;
   createdAt: string; source?: string | null; otherVisible: boolean;
+}
+/** Üniversite Birimi görev ataması: Kullanıcılar (users) arama sonucu. */
+export interface AssignableUser {
+  id: number; fullName: string; email?: string | null; phone?: string | null; provinceName?: string | null; contactMasked: boolean;
+  /** Başka üniversite teşkilatındaki etkin görevleri (yeni atamada sona erer). */
+  activeAssignments: string[];
 }
 export interface PersonSummary {
   id: number; fullName: string; phone?: string | null; email?: string | null; provinceName?: string | null; birthYear?: string | null; isActive: boolean;
@@ -130,6 +136,8 @@ export function useOrganizationService(domain: OrgDomain) {
     savePeriod: (data: any, id?: number) => d<Period>(id ? api.put(`${b}/periods/${id}`, data) : api.post(`${b}/periods`, data)),
     people: (q: Record<string, any>) => d<Paged<PeopleRow>>(api.get(`${b}/people`, { params: clean(q) })),
     search: (q: string) => d<PersonSummary[]>(api.get(`${b}/persons/search`, { params: { q } })),
+    searchUsers: (q: string) => d<AssignableUser[]>(api.get(`${b}/users/search`, { params: { q } })),
+    myUnits: () => d<OrgUnit[]>(api.get(`${b}/my-units`)),
     profile: (memberId: number) => d<PersonProfile>(api.get(`${b}/persons/${memberId}/profile`)),
     link: (data: any) => d<Membership>(api.post(`${b}/memberships`, data)),
     closePreview: (id: number) => d<ClosePreview>(api.get(`${b}/memberships/${id}/close-preview`)),

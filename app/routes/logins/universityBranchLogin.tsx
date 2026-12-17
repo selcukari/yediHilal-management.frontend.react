@@ -6,16 +6,27 @@ import { useDisclosure } from '@mantine/hooks';
 import { useNavigate } from 'react-router';
 import { useAuthStore } from '../../authContext';
 import { toast } from '~/utils/toastMessages';
+import { useOrganizationService } from '~/services/organizationService';
 
 export default function UserLogin() {
   const { login, loading: authLoading } = useAuthStore();
   const navigate = useNavigate();
   const [visible, { open, close }] = useDisclosure(false);
+  const orgSvc = useOrganizationService('university');
+
+  // Üniversite Birimi'nde görevli kullanıcı doğrudan görevli olduğu teşkilata yönlenir (yalnızca o teşkilata erişebilir)
+  const goHome = async () => {
+    try {
+      const units = await orgSvc.myUnits();
+      if (units?.length > 0) { navigate(`/university-units/${units[0].id}`); return; }
+    } catch { /* görev yoksa eski üniversite ekranı */ }
+    navigate("/");
+  };
 
   const form = useForm({
     initialValues: {
-      email: 'example4@example.com',
-      password: '147852',
+      email: 'berk.sezer@example.com',
+      password: '123456',
     },
     validate: {
       email: (value) => (/^\S+@\S+$/.test(value) ? null : 'Geçerli bir e-posta girin'),
@@ -23,20 +34,25 @@ export default function UserLogin() {
   });
 
   const handleSubmit = async (values: typeof form.values) => {
-    const universityBranchDutyId = "20"; // universite baskanı görevi id'si
+    const universityBranchDutyId = "20,6"; // universite baskanı görevi id'si ve universite
     try {
       open()
-      const response = await login(values.email, values.password, "universityBranchLogin", universityBranchDutyId);
+      const response = await login(
+        values.email, values.password,
+        "universiteLogin",   // userType: root.tsx bu değere göre UniversityBranchLayout (menü, üst başlık) açar
+        universityBranchDutyId,
+        "universiteLogin"          // loginType: API'ye giden değer (değişmedi)
+      );
 
-      if (response == true) {
+      if (response == true && !response?.data) {
         close()
         setTimeout(() => {
-          navigate("/");
+          goHome();
           // window.location.reload(); // Sayfayı yenile ile gorunmeyen menuler gelmemesi icin
         }, 200);
       } else {
         close()
-        toast.error('Giriş başarısız. E-posta ve şifrenizi kontrol edin.');
+        toast.info(`${response?.errors?.length > 0 ? response.errors[0] : 'Giriş başarısız. E-posta ve şifrenizi kontrol edin.'}`);
       }
 
     } catch (error: any) {

@@ -101,7 +101,7 @@ const BRANCH_LOGIN_RULES: RouteRule[] = [
 // Üye Yönetimi ve Üniversite Yönetimi bu panelde HER ZAMAN açık (modules: null)
 const UNIVERSITY_LOGIN_RULES: RouteRule[] = [
   { paths: ['/', '/members/:id'], modules: null },
-  { paths: ['/university-branches', '/university-units/:id'], modules: null },
+  { paths: ['/university-units/:id'], modules: null },
   { paths: ['/projects'], modules: ['project'] },
   { paths: ['/meetings'], modules: ['meeting'] },
   { paths: ['/requestStocks'], modules: ['stockRequest', 'requestStock'] },

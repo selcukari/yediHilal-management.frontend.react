@@ -10,6 +10,7 @@ import {
 } from '~/services/organizationService';
 import { toast } from '~/utils/toastMessages';
 import { PersonPicker } from './PersonPicker';
+import { UserPicker, type UserChoice } from './UserPicker';
 import { PartialDateInput, toPartialIso, todayTr, formatPartial, titlesFor, groupedUnitOptions, useOrgInvalidate } from './orgCommon';
 
 const choicePayload = (c: PersonChoice | null) => (c?.memberId ? { memberId: c.memberId } : c?.newPerson ? { newPerson: { ...c.newPerson, phone: c.newPerson.phone || undefined } } : {});
@@ -112,7 +113,10 @@ export function AssignModal({ opened, onClose, domain, options, unitId, unitDepa
   presetMember?: { id: number; name: string } | null; titleId?: number | null; historicalDefault?: boolean; periodId?: number | null; heading?: string;
 }) {
   const svc = useOrganizationService(domain);
+  // Üniversite Birimi: başkan / yardımcı / tüm unvanlarda kişi Kullanıcılar'dan seçilir (üye araması ve yeni kişi kaydı yok)
+  const byUser = domain === 'university';
   const [person, setPerson] = useState<PersonChoice | null>(null);
+  const [user, setUser] = useState<UserChoice | null>(null);
   const [unit, setUnit] = useState<string | null>(null);
   const [dept, setDept] = useState<string | null>(null);
   const [title, setTitle] = useState<string | null>(null);
@@ -124,7 +128,7 @@ export function AssignModal({ opened, onClose, domain, options, unitId, unitDepa
   const { busy, run, dups } = useSubmit(onClose);
   useEffect(() => {
     if (opened) {
-      setPerson(presetMember ? { memberId: presetMember.id, label: presetMember.name } : null); setUnit(unitId ? String(unitId) : null);
+      setPerson(presetMember ? { memberId: presetMember.id, label: presetMember.name } : null); setUser(null); setUnit(unitId ? String(unitId) : null);
       setDept(unitDepartmentId ? String(unitDepartmentId) : null); setTitle(titleId ? String(titleId) : null); setPeriod(periodId ? String(periodId) : null);
       setHistorical(!!historicalDefault); setStart(historicalDefault ? '' : todayTr()); setEnd(''); setNote('');
     }
@@ -135,13 +139,15 @@ export function AssignModal({ opened, onClose, domain, options, unitId, unitDepa
   const titleOpts = titlesFor(options?.titles ?? [], selectedUnit, deptRow?.departmentId ?? null, historical);
   const t = (options?.titles ?? []).find((x) => x.id === Number(title));
   const submit = () => run(() => svc.assign({
-    ...choicePayload(person), orgUnitId: selectedUnit?.id, orgUnitDepartmentId: dept ? Number(dept) : undefined, titleId: Number(title),
+    ...(byUser ? { userId: user?.userId } : choicePayload(person)), orgUnitId: selectedUnit?.id, orgUnitDepartmentId: dept ? Number(dept) : undefined, titleId: Number(title),
     periodId: period ? Number(period) : undefined, startDate: toPartialIso(start), endDate: toPartialIso(end), note, historical,
   }), historical ? 'Geçmiş görev kaydedildi.' : 'Görev atandı.');
   return (
     <Modal opened={opened} onClose={onClose} title={heading ?? (historical ? 'Geçmiş Görev Ekle' : 'Görev Ata')} size="lg">
       <Stack gap="sm">
-        <PersonPicker domain={domain} value={person} onChange={setPerson} canCreate={!!options?.permissions.canManage} duplicates={dups} />
+        {byUser
+          ? <UserPicker domain={domain} value={user} onChange={setUser} currentUnitName={selectedUnit?.displayName} />
+          : <PersonPicker domain={domain} value={person} onChange={setPerson} canCreate={!!options?.permissions.canManage} duplicates={dups} />}
         {!unitId && <Select label="Teşkilat" required searchable data={groupedUnitOptions(options?.units ?? [])} value={unit} onChange={(v) => { setUnit(v); setDept(null); setTitle(null); }} />}
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
           <Select label="Bağlı birim" clearable placeholder={t?.scope === 'department' ? 'Birim seçin (zorunlu)' : 'Teşkilat geneli'} disabled={!selectedUnit}
@@ -159,7 +165,7 @@ export function AssignModal({ opened, onClose, domain, options, unitId, unitDepa
         <Textarea label="Atama / görevlendirme açıklaması" autosize minRows={2} value={note} onChange={(e) => setNote(e.currentTarget.value)} />
         <Text size="xs" c="dimmed">Kişinin bu teşkilatla mensupluğu yoksa aynı işlemde açılır.</Text>
         <Group justify="flex-end"><Button variant="default" onClick={onClose}>Vazgeç</Button>
-          <Button loading={busy} disabled={!person || !selectedUnit || !title} onClick={submit}>{historical ? 'Geçmiş Görevi Kaydet' : 'Görev Ata'}</Button></Group>
+          <Button loading={busy} disabled={(byUser ? !user : !person) || !selectedUnit || !title} onClick={submit}>{historical ? 'Geçmiş Görevi Kaydet' : 'Görev Ata'}</Button></Group>
       </Stack>
     </Modal>
   );
@@ -168,12 +174,14 @@ export function AssignModal({ opened, onClose, domain, options, unitId, unitDepa
 // ------------------------------------------------------------------ Görev devri
 export function HandoverModal({ opened, onClose, domain, options, assignment, heading }: { opened: boolean; onClose: () => void; domain: OrgDomain; options?: OrgOptions; assignment: Assignment | null; heading?: string }) {
   const svc = useOrganizationService(domain);
+  const byUser = domain === 'university';
   const [person, setPerson] = useState<PersonChoice | null>(null);
+  const [user, setUser] = useState<UserChoice | null>(null);
   const [date, setDate] = useState(todayTr());
   const [period, setPeriod] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const { busy, run, dups } = useSubmit(onClose);
-  useEffect(() => { if (opened) { setPerson(null); setDate(todayTr()); setPeriod(assignment?.periodId ? String(assignment.periodId) : null); setNote(''); } }, [opened]);
+  useEffect(() => { if (opened) { setPerson(null); setUser(null); setDate(todayTr()); setPeriod(assignment?.periodId ? String(assignment.periodId) : null); setNote(''); } }, [opened]);
   if (!assignment) return null;
   return (
     <Modal opened={opened} onClose={onClose} title={heading ?? 'Görev Devri'} size="lg">
@@ -182,14 +190,16 @@ export function HandoverModal({ opened, onClose, domain, options, assignment, he
           <Text size="sm"><b>{assignment.titleName}</b> · {assignment.orgUnitName}{assignment.departmentName ? ` · ${assignment.departmentName}` : ''}</Text>
           <Text size="sm">Mevcut görevli: <b>{assignment.memberName}</b> ({assignment.rangeLabel}). Devir tarihinde görevi kapanır, yeni görevli aynı işlemde atanır.</Text>
         </Alert>
-        <PersonPicker domain={domain} value={person} onChange={setPerson} canCreate={!!options?.permissions.canManage} label="Yeni görevli" duplicates={dups} excludeIds={[assignment.memberId]} />
+        {byUser
+          ? <UserPicker domain={domain} value={user} onChange={setUser} label="Yeni görevli (kullanıcı)" excludeIds={assignment.userId ? [assignment.userId] : undefined} currentUnitName={assignment.orgUnitName} />
+          : <PersonPicker domain={domain} value={person} onChange={setPerson} canCreate={!!options?.permissions.canManage} label="Yeni görevli" duplicates={dups} excludeIds={[assignment.memberId]} />}
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
           <PartialDateInput label="Devir tarihi" requireDay required value={date} onChange={(e) => setDate(e.currentTarget.value)} />
           <PeriodSelect options={options} value={period} onChange={setPeriod} label="Yeni görevin dönemi" />
         </SimpleGrid>
         <Textarea label="Açıklama" autosize minRows={2} value={note} onChange={(e) => setNote(e.currentTarget.value)} />
         <Group justify="flex-end"><Button variant="default" onClick={onClose}>Vazgeç</Button>
-          <Button loading={busy} disabled={!person} onClick={() => run(() => svc.handover(assignment.id, { ...(person?.memberId ? { newMemberId: person.memberId } : { newPerson: person?.newPerson }), date: toPartialIso(date), periodId: period ? Number(period) : undefined, note }), 'Görev devredildi.')}>Devri Kaydet</Button></Group>
+          <Button loading={busy} disabled={byUser ? !user : !person} onClick={() => run(() => svc.handover(assignment.id, { ...(byUser ? { newUserId: user?.userId } : person?.memberId ? { newMemberId: person.memberId } : { newPerson: person?.newPerson }), date: toPartialIso(date), periodId: period ? Number(period) : undefined, note }), 'Görev devredildi.')}>Devri Kaydet</Button></Group>
       </Stack>
     </Modal>
   );

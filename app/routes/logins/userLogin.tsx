@@ -25,9 +25,9 @@ export default function UserLogin() {
   const handleSubmit = async (values: typeof form.values) => {
     try {
       open()
-      const response = await login(values.email, values.password, "userLogin");
+      const response: boolean | any = await login(values.email, values.password, "userLogin");
 
-      if (response == true) {
+      if (response == true && !response?.data) {
         close()
         setTimeout(() => {
           navigate("/", { replace: true });
@@ -35,7 +35,7 @@ export default function UserLogin() {
         }, 300);
       } else {
         close()
-        toast.error('Giriş başarısız. E-posta ve şifrenizi kontrol edin.');
+        toast.info(`${response?.errors?.length > 0 ? response.errors[0] : 'Giriş başarısız. E-posta ve şifrenizi kontrol edin.'}`);
       }
 
     } catch (error: any) {
