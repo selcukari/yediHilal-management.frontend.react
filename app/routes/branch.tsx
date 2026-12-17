@@ -16,7 +16,7 @@ import { MenuActionButton } from '../components'
 import { type ColumnDefinition, type ValueData } from '../utils/repor/exportToExcel';
 import { type PdfTableColumn } from '../utils/repor/exportToPdf';
 import { calculateColumnWidthMember } from '../utils/repor/calculateColumnWidth';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Anchor } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useOrganizationService } from '~/services/organizationService';
@@ -75,6 +75,15 @@ export default function Branch() {
   const org = useOrganizationService('branch');
   const { data: summaries } = useQuery({ queryKey: ['orgSummaries', 'branch'], queryFn: () => org.summaries(), retry: false });
   const presidentOf = (branchId: number) => summaries?.find((s) => s.branchId === branchId);
+
+  // Temsilcilik girişi: görevli kullanıcı yalnızca atandığı temsilciliğe girer; liste yerine doğrudan o sayfaya yönlenir
+  const navigate = useNavigate();
+  const isBranchLogin = currentUser?.userType === 'branchLogin';
+  const { data: myUnits } = useQuery({ queryKey: ['orgMyUnits', 'branch', currentUser?.id], queryFn: () => org.myUnits(), enabled: isBranchLogin, retry: false });
+  useEffect(() => {
+    const unit = myUnits?.find((u) => u.branchId);
+    if (isBranchLogin && unit?.branchId) navigate(`/branches/${unit.branchId}`, { replace: true });
+  }, [isBranchLogin, myUnits]);
 
   // Filtrelenmiş veriler
   const filteredBranchs = useMemo(() => {

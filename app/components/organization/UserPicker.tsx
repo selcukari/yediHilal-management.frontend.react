@@ -26,9 +26,9 @@ function UserRow({ u, onSelect }: { u: AssignableUser; onSelect: () => void }) {
 }
 
 /**
- * Üniversite Birimi görev ataması (başkan, yardımcı ve diğer tüm unvanlar): kişi yalnızca Kullanıcılar'dan seçilir.
+ * Üniversite Birimi / Temsilcilik görev ataması (başkan, yardımcı ve diğer tüm unvanlar): kişi yalnızca Kullanıcılar'dan seçilir.
  * Üye Yönetimi kaydı aranmaz, "yeni kişi kaydı" seçeneği yoktur.
- * Kullanıcı başka bir üniversite teşkilatında görevliyse uyarı gösterilir; kayıtta o görev sona erdirilir.
+ * Kullanıcı aynı alanda başka bir teşkilatta görevliyse uyarı gösterilir; kayıtta o görev sona erdirilir.
  */
 export function UserPicker({ domain, value, onChange, label = 'Görevli (kullanıcı)', excludeIds, currentUnitName }: {
   domain: OrgDomain; value: UserChoice | null; onChange: (v: UserChoice | null) => void; label?: string; excludeIds?: number[]; currentUnitName?: string;
@@ -51,7 +51,7 @@ export function UserPicker({ domain, value, onChange, label = 'Görevli (kullan�
         {others.length > 0 && (
           <Alert color="orange" icon={<IconAlertTriangle size={16} />} p="xs">
             Bu kullanıcının başka teşkilatta etkin görevi var: <b>{others.join(', ')}</b>. Kaydettiğinizde o görev bu atamanın başlangıç tarihinde sona erer
-            ve kullanıcı üniversite girişinde yalnızca yeni teşkilatına girebilir.
+            ve kullanıcı {domain === 'branch' ? 'temsilcilik' : 'üniversite'} girişinde yalnızca yeni {domain === 'branch' ? 'temsilciliğine' : 'teşkilatına'} girebilir.
           </Alert>
         )}
       </Stack>

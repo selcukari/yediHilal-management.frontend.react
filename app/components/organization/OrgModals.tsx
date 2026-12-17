@@ -113,8 +113,8 @@ export function AssignModal({ opened, onClose, domain, options, unitId, unitDepa
   presetMember?: { id: number; name: string } | null; titleId?: number | null; historicalDefault?: boolean; periodId?: number | null; heading?: string;
 }) {
   const svc = useOrganizationService(domain);
-  // Üniversite Birimi: başkan / yardımcı / tüm unvanlarda kişi Kullanıcılar'dan seçilir (üye araması ve yeni kişi kaydı yok)
-  const byUser = domain === 'university';
+  // Üniversite Birimi ve Temsilcilik: başkan / yardımcı / tüm unvanlarda kişi Kullanıcılar'dan seçilir (üye araması ve yeni kişi kaydı yok)
+  const byUser = domain === 'university' || domain === 'branch';
   const [person, setPerson] = useState<PersonChoice | null>(null);
   const [user, setUser] = useState<UserChoice | null>(null);
   const [unit, setUnit] = useState<string | null>(null);
@@ -174,7 +174,7 @@ export function AssignModal({ opened, onClose, domain, options, unitId, unitDepa
 // ------------------------------------------------------------------ Görev devri
 export function HandoverModal({ opened, onClose, domain, options, assignment, heading }: { opened: boolean; onClose: () => void; domain: OrgDomain; options?: OrgOptions; assignment: Assignment | null; heading?: string }) {
   const svc = useOrganizationService(domain);
-  const byUser = domain === 'university';
+  const byUser = domain === 'university' || domain === 'branch';
   const [person, setPerson] = useState<PersonChoice | null>(null);
   const [user, setUser] = useState<UserChoice | null>(null);
   const [date, setDate] = useState(todayTr());

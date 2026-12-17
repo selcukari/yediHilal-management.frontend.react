@@ -56,6 +56,15 @@ type GetUserData = {
 }
 
 
+// API boş alanları null döndürür; Mantine TextInput/Textarea kontrollü bileşende null kabul etmez ("value prop on input should not be null").
+const TEXT_FIELDS = ['address', 'phone', 'email', 'socialMedias', 'branchSancaktars'] as const;
+const toFormValues = (value: FormValues): FormValues => ({
+  ...value,
+  ...Object.fromEntries(TEXT_FIELDS.map((k) => [k, value[k] ?? ''])),
+});
+/** Kayıtta boş metin alanları eskisi gibi null gider (veritabanında '' yerine NULL kalır). */
+const emptyToNull = (values: FormValues) => Object.fromEntries(TEXT_FIELDS.map((k) => [k, values[k]?.trim() ? values[k] : null]));
+
 const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onSaveSuccess}, ref) => {
   const [isDisabledSubmit, setIsDisabledSubmit] = useState(false);
   const [opened, { open, close }] = useDisclosure(false);
@@ -129,6 +138,7 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
     
     const result = await service.updateBranch({
       ...omit(['isActive', 'provinceId', 'districtId'], values),
+      ...emptyToNull(values),
       files: files.length > 0 ? files : undefined,
       branchName: values.branchName.trim(),
       isRent: values.isRent,
@@ -182,12 +192,12 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
   const openDialog = (value: FormValues) => {
     if (value) {
       fetchUsers();
-      form.setValues(value);
+      const normalized = toFormValues(value);
+      form.setValues(normalized);
 
-      form.setInitialValues(clone(value));
-      // Sonra form values'larını set et
-      // Formun başlangıç durumunu güncelle
-      form.resetDirty(value);
+      form.setInitialValues(clone(normalized));
+      // Formun başlangıç durumunu güncelle (kapatırken "değişiklik var" uyarısı yanlış çıkmasın)
+      form.resetDirty(normalized);
       form.clearErrors();
 
       open();
@@ -291,7 +301,6 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
             <Textarea
               mt="md" label="Adres" placeholder="adres..."
               withAsterisk minRows={5}
-              value={form.values.socialMedias}
               {...form.getInputProps('address')}
             />
           </Grid.Col>

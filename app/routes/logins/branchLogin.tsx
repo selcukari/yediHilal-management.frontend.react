@@ -6,11 +6,22 @@ import { useDisclosure } from '@mantine/hooks';
 import { useNavigate } from 'react-router';
 import { useAuthStore } from '../../authContext';
 import { toast } from '~/utils/toastMessages';
+import { useOrganizationService } from '~/services/organizationService';
 
 export default function UserLogin() {
   const { login, loading: authLoading } = useAuthStore();
   const navigate = useNavigate();
   const [visible, { open, close }] = useDisclosure(false);
+  const orgSvc = useOrganizationService('branch');
+
+  // Temsilcilik'te görevli kullanıcı doğrudan görevli olduğu temsilciliğe yönlenir (yalnızca oraya erişebilir)
+  const goHome = async () => {
+    try {
+      const unit = (await orgSvc.myUnits())?.find((u) => u.branchId);
+      if (unit?.branchId) { navigate(`/branches/${unit.branchId}`); return; }
+    } catch { /* görev yoksa eski akış */ }
+    navigate("/");
+  };
 
   const form = useForm({
     initialValues: {
@@ -31,7 +42,7 @@ export default function UserLogin() {
       if (response == true && !response?.data) {
         close()
         setTimeout(() => {
-          navigate("/");
+          goHome();
         }, 200);
       } else {
         close()

@@ -10,6 +10,8 @@ import { useNavigate, useLocation } from 'react-router';
 import { useAuthStore } from '~/authContext';
 import { toast } from '~/utils/toastMessages';
 import { canAccessPath } from '../../utils/routePermissions';
+import { useQuery } from '@tanstack/react-query';
+import { useOrganizationService } from '~/services/organizationService';
 interface SidebarProps {
   active: string;
   setActive: (key: string) => void;
@@ -156,9 +158,19 @@ export function Sidebar({ active, setActive }: SidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const currentMenuItems = useMemo(() => (
-    currentUser?.moduleRoles == null ? menuItems.filter(item => item.key !== 'user') : menuItems
-  ), [currentUser]);
+  // Temsilcilik Yönetimi: yalnızca kullanıcının görevli olduğu temsilcilik(ler) listelenir (sunucu da kapsam dışını reddeder)
+  const orgSvc = useOrganizationService('branch');
+  const { data: myUnits } = useQuery({ queryKey: ['orgMyUnits', 'branch', currentUser?.id], queryFn: () => orgSvc.myUnits(), enabled: !!isLoggedIn, staleTime: 60000, retry: false });
+
+  const currentMenuItems = useMemo(() => {
+    const base = currentUser?.moduleRoles == null ? menuItems.filter(item => item.key !== 'user') : menuItems;
+    const mine = (myUnits ?? []).filter((u) => u.branchId);
+    if (mine.length === 0) return base;
+    return base.map((item) => item.key !== 'branch' ? item : {
+      ...item,
+      children: mine.map((u) => ({ label: u.displayName, key: `branch-unit-${u.branchId}`, link: `/branches/${u.branchId}` })),
+    });
+  }, [currentUser, myUnits]);
 
   // URL'e göre aktif menüyü belirle
   useEffect(() => {
