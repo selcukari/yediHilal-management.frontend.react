@@ -540,7 +540,9 @@ export default function Member() {
           onConfirm={confirmModalMessageHandleConfirm} onCancel={confirmModalMessageHandleCancel} />
         <MemberAdd ref={memberAddRef} onSaveSuccess={handleSaveSuccess} />
         <MemberEdit ref={memberEditRef} onSaveSuccess={handleSaveSuccess} />
-        <PhoneCallTrackingSend ref={phoneCallTrackingRef} onSaveSuccess={handleSaveSuccess} />
+        { isUserAdmin && (
+          <PhoneCallTrackingSend ref={phoneCallTrackingRef} onSaveSuccess={handleSaveSuccess} />
+        )}
         { isUserAdmin && (
           <MemberChatBotAi onSaveSuccess={handleSaveSuccess} />
         )}

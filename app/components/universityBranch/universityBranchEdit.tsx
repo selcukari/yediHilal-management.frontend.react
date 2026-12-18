@@ -14,7 +14,6 @@ import { useUserService } from '../../services/userService';
 import { useUniversityBranchService } from '../../services/universityBranchService';
 import { toast } from '../../utils/toastMessages';
 import { FileUpload } from '../fileInput';
-import SancaktarAdd, { type SancaktarAddDialogControllerRef } from './sancaktarAdd';
 import { dateFormatStrings } from '../../utils/dateFormatStrings';
 import { formatDate } from '../../utils/formatDate';
 import { useAuthStore } from '~/authContext';
@@ -76,7 +75,6 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
   const service = useUniversityBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   const serviceUser = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
 
-  const sancaktarAddRef = useRef<SancaktarAddDialogControllerRef>(null);
   const confirmModalRef = useRef<ConfirmModalRef>(null);
 
   const form = useForm<FormValues>({
@@ -407,7 +405,6 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
     </Modal>
       {/* confirm Dialog */}
     <ConfirmModal ref={confirmModalRef} onConfirm={confirmDialogHandleConfirm} onCancel={confirmDialogHandleCancel}/>
-    <SancaktarAdd  ref={sancaktarAddRef} onSaveSuccess={handleSaveSuccessForSancaktar}/>
   </>);
 });
 
