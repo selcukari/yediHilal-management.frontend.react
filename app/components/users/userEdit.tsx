@@ -13,12 +13,10 @@ import { useUserService } from '../../services/userService';
 import { RoleSelect } from '../addOrEdit/roleSelect';
 import { toast } from '../../utils/toastMessages';
 import { ModuleSelect } from '../addOrEdit/moduleSelect';
-import { areNumberSequencesEqual } from '../../utils/areNumberSequencesEqual';
 import { UserDutySelect } from '../addOrEdit/userDutySelect';
-import { formatDate } from '../../utils/formatDate';
-import { dateFormatStrings } from '../../utils/dateFormatStrings';
 import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
+import { useUserAccess } from '~/utils/userAccess';
 interface DutiesType {
   ids: string;
   names?: string;
@@ -70,7 +68,7 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
   const [resultDutyData, setresultDutyData] = useState<DutiesType[]>([]);
   const [isDisabledSubmit, setIsDisabledSubmit] = useState(false);
   const connection = useSignalR();
-  
+  const isUser = useUserAccess();
   const service = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   
   const confirmModalRef = useRef<ConfirmModalRef>(null);
@@ -102,7 +100,7 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
     },
     validate: {
       fullName: (value) => (value.trim().length < 5 ? 'İsim en az 5 karakter olmalı' : null),
-      dutiesIds: (value) => ((value && value?.length >= 1) || isDisabledRoleComponent ? null : 'Görev en az 1 tane olmalı'),
+      dutiesIds: (value) => ((value && value?.length >= 1) || isUser.admin ? null : 'Görev en az 1 tane olmalı'),
       provinceId: (value) => (value ? null : 'İl alanı zorunlu'),
       // Boş = mevcut şifre korunur; doluysa en az 5 karakter
       password: (value) => (value && value.trim().length > 0 && value.trim().length < 5 ? 'Şifre en az 5 karakter olmalı' : null),
@@ -161,14 +159,8 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
     }
   }
 
-  const isDisabledRoleComponent = useMemo(() => {
-    return ![1, 2].includes(currentUser?.roleId || 0); // admin and senior roleIds
-  }, [currentUser?.roleId]);
-
   const handleSubmit = async (values: FormValues) => {
     setIsDisabledSubmit(true);
-
-
 
     const newUserValue = {
       ...omit(['createdDate', 'updateDate', 'dutiesIds'], values),
@@ -298,7 +290,7 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
             <ProvinceSelect 
               form={form}
               required={true}
-              label="İl" 
+              label="İl" disabled={!isUser.admin}
               placeholder="İl Seçiniz"
               countryId={form.values.countryId}
             />
@@ -360,21 +352,20 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
           <Grid.Col span={6}>
             <RoleSelect 
               form={form}
-              isDisabled={isDisabledRoleComponent}
+              isDisabled={!isUser.admin}
             />
           </Grid.Col>
           <Grid.Col span={6}>
             <UserDutySelect
               form={form}
-              required={isDisabledRoleComponent}
-              isDisabled={isDisabledRoleComponent}
+              required={true}
+              isDisabled={!isUser.admin}
               {...form.getInputProps('dutiesIds')}
             />
           </Grid.Col>
           <Grid.Col span={6}>
             <ModuleSelect
               form={form}
-              isDisabled={isDisabledRoleComponent}
               {...form.getInputProps('moduleRoles')}
             />
           </Grid.Col>
@@ -387,7 +378,7 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
             wrap="wrap">
             <Grid.Col span={6}>
               <Switch 
-                label="Kullanıcı Durumu" disabled={isDisabledRoleComponent}
+                label="Kullanıcı Durumu" disabled={!isUser.admin}
                 size="md"
                 color={form.values.isActive ? 'green' : 'red'}
                 checked={form.values.isActive}

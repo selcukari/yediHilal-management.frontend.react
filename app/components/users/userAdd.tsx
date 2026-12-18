@@ -14,11 +14,10 @@ import { useUserService } from '../../services/userService';
 import { toast } from '../../utils/toastMessages';
 import { UserDutySelect } from '../addOrEdit/userDutySelect';
 import { ModuleSelect } from '../addOrEdit/moduleSelect';
-import { formatDate } from '../../utils/formatDate';
 import { useMemberService } from '../../services/memberService';
-import { dateFormatStrings } from '../../utils/dateFormatStrings';
 import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
+import { useUserAccess } from '~/utils/userAccess';
 
 export type UserAddDialogControllerRef = {
   openDialog: () => void;
@@ -56,6 +55,7 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
   const serviceMember = useMemberService(import.meta.env.VITE_APP_API_BASE_CONTROLLER);
 
   const { currentUser } = useAuthStore();
+  const isUser = useUserAccess();
   
   const confirmModalRef = useRef<ConfirmModalRef>(null);
 
@@ -155,7 +155,6 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
   // --- 2. USER ADD MUTATION (useMutation) ---
   const addUserMutation = useMutation({
     mutationFn: async (values: FormValues) => {
-   
 
       const newMemberValue = {
         ...values,
@@ -308,7 +307,8 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
           <Grid.Col span={4}>
             <ProvinceSelect 
               form={form}
-              required={true}
+              required={true} disabled={!isUser.admin}
+              valueId={isUser.admin ? undefined : currentUser?.provinceId?.toString()}
               countryId={form.values.countryId}
             />
           </Grid.Col>
@@ -366,7 +366,7 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
 
           <Grid.Col span={6}>
             <RoleSelect 
-              form={form} 
+              form={form} isDisabled={!isUser.admin}
             />
           </Grid.Col>
           <Grid.Col span={6}>
@@ -376,38 +376,13 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
               {...form.getInputProps('dutiesIds')}
             />
           </Grid.Col>
-          { currentUser?.roleId == 1 &&
+          { isUser.admin && (
           <Grid.Col span={6}> 
             <ModuleSelect
               form={form} 
             ></ModuleSelect>
-          </Grid.Col> }
-          <Flex
-            mih={50}
-            gap="md"
-            justify="center"
-            align="flex-end"
-            direction="row"
-            wrap="wrap">
-            <Grid.Col span={6}>
-              <Switch
-                label="Kullanıcı Durumu" 
-                checked={form.values.isActive}
-                onChange={(event) => form.setFieldValue('isActive', event.currentTarget.checked)}
-              />
-            </Grid.Col>
-          </Flex>
-          <Grid.Col span={6}>
-            <Textarea
-              mt="md"
-              label="Silme nedeni"
-              placeholder="messaj..."
-              withAsterisk
-              disabled={form.values.isActive}
-              {...form.getInputProps('deleteMessageTitle')}
-            />
-          </Grid.Col>
-
+          </Grid.Col>) }
+      
           <Grid.Col span={6} offset={4}>
             <Button variant="filled" size="xs" radius="xs" mr={2} onClick={dialogClose} leftSection={<IconCancel size={14} />}color="red">
               İptal

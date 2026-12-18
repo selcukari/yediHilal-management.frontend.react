@@ -23,6 +23,7 @@ import { calculateColumnWidthMember } from '../utils/repor/calculateColumnWidth'
 import { type ColumnDefinition, type ValueData } from '../utils/repor/exportToExcel';
 import { DayRenderer } from '../components';
 import { MemberChatBotFilterAi } from '~/components/llmWithSearch';
+import { useUserAccess } from '~/utils/userAccess';
 
 type filterModels = {
   countryId?: string | null;
@@ -68,6 +69,7 @@ export default function Member() {
   const [selectedProvinceNames, setSelectedProvinceNames] = useState<string[]>([]); // Yeni state
   const dutyMemberTypeId = DUTY_MEMBER_TYPE_ID;
   const [visible, { open, close }] = useDisclosure(false);
+  const isUser = useUserAccess();
   
   const [rowHeaders, setRowHeaders] = useState([
     { field: 'id', header: 'Id' },
@@ -96,16 +98,14 @@ export default function Member() {
 
   const service = useMemberService(import.meta.env.VITE_APP_API_BASE_CONTROLLER);
 
-  const isUserAdmin = currentUser?.userType === 'userLogin';
-
   // Oturum sonradan yüklenirse / değişirse kısıtlı alanlar filtreye yeniden yazılır (render sırasında state değiştirilmez)
   useEffect(() => {
-    if (!currentUser || isUserAdmin) return;
+    if (isUser.admin) return;
     setFilterModel((prev) => ({ ...prev, ...restrictedFilter(currentUser, dutyMemberTypeId) }));
-  }, [currentUser, isUserAdmin, dutyMemberTypeId]);
+  }, [currentUser, dutyMemberTypeId]);
 
   useEffect(() => {
-    if(currentUser && isUserAdmin &&  (currentUser?.roleId == 1 || currentUser?.moduleRoles?.includes('finance'))) {
+    if(isUser.admin || currentUser?.moduleRoles?.includes('finance')) {
       setDisabledAramaTakipAction(true);
     }
   }, [currentUser]);
@@ -183,7 +183,7 @@ export default function Member() {
     queryKey: membersKey,
     queryFn: async () => {
       // Admin değilse ülke / il / üye tipi her istekte oturumdan zorlanır (bileşenler filtreyi temizlese bile)
-      const model = isUserAdmin ? filterModel : { ...filterModel, ...restrictedFilter(currentUser, dutyMemberTypeId) };
+      const model = isUser.admin ? filterModel : { ...filterModel, ...restrictedFilter(currentUser, dutyMemberTypeId) };
       const params = {
         ...model,
         provinceIds: (model.provinceIds && model.provinceIds?.length > 0) ? model.provinceIds?.join(",") : undefined,
@@ -406,13 +406,13 @@ export default function Member() {
             <Paper shadow="xs" p="lg" withBorder>
               <Grid>
                 <Grid.Col span={{ base: 12, sm: 6, md: 3}}>
-                  <Country onCountryChange={onCountrySelected} isDisabled={!isUserAdmin}
+                  <Country onCountryChange={onCountrySelected} isDisabled={!isUser.admin}
                     valueId={currentUser?.countryId?.toString() as string}/>
                 </Grid.Col>
 
                 <Grid.Col span={{ base: 12, sm: 6, md: 3}}>
-                  <Province onProvinceChange={onProvinceChange} countryId={selectedCountry} isDisabled={!isUserAdmin}
-                    valueId={isUserAdmin ? undefined : currentUser?.provinceId?.toString() as string}/>
+                  <Province onProvinceChange={onProvinceChange} countryId={selectedCountry} isDisabled={!isUser.admin}
+                    valueId={isUser.admin ? undefined : currentUser?.provinceId?.toString() as string}/>
                 </Grid.Col>
                 <Grid.Col span={{ base: 12, sm: 6, md: 3}}>
                   <ProgramType
@@ -443,8 +443,8 @@ export default function Member() {
                 </Grid.Col>
                 <Grid.Col span={{ base: 12, sm: 6, md: 3}}>
                   <MemberType
-                    onMemberTypeChange={onMemberTypeChange} isDisabled={!isUserAdmin}
-                    valueId={isUserAdmin ? undefined : [dutyMemberTypeId]}
+                    onMemberTypeChange={onMemberTypeChange} isDisabled={!isUser.admin}
+                    valueId={isUser.admin ? undefined : [dutyMemberTypeId]}
                   ></MemberType>
                 </Grid.Col>
 
@@ -540,14 +540,12 @@ export default function Member() {
           onConfirm={confirmModalMessageHandleConfirm} onCancel={confirmModalMessageHandleCancel} />
         <MemberAdd ref={memberAddRef} onSaveSuccess={handleSaveSuccess} />
         <MemberEdit ref={memberEditRef} onSaveSuccess={handleSaveSuccess} />
-        { isUserAdmin && (
+        { isUser.admin && (
+          <>
           <PhoneCallTrackingSend ref={phoneCallTrackingRef} onSaveSuccess={handleSaveSuccess} />
-        )}
-        { isUserAdmin && (
           <MemberChatBotAi onSaveSuccess={handleSaveSuccess} />
-        )}
-        { isUserAdmin && (
           <MemberChatBotFilterAi onFilterApply={handleAiFilterApply} />
+          </>
         )}
       </Container>
   );

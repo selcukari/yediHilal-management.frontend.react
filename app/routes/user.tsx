@@ -230,7 +230,7 @@ export default function User() {
   };
 
 useEffect(() => {
-  if (!isLoggedIn || !currentUser) return;
+  if (!isLoggedIn) return;
 
   const initial: filterModels = {
     ...filterModel,
@@ -239,7 +239,7 @@ useEffect(() => {
 
   setFilterModel(initial);
   fetchUsers(initial);          // state'in güncellenmesini beklemeden doğru değerle istek atar
-}, [isLoggedIn, currentUser?.id]);
+}, [isLoggedIn]);
 
   const handleSaveSuccess = () => {
 
@@ -362,13 +362,13 @@ useEffect(() => {
 
                 <Grid.Col span={{ base: 12, sm: 6, md: 2}}>
                   <Province onProvinceChange={onProvinceChange} countryId={selectedCountry} isDisabled={!isUser.admin}
-                  valueId={currentUser?.provinceId?.toString()}/>
+                  valueId={isUser.admin ? undefined : currentUser?.provinceId?.toString()}/>
                 </Grid.Col>
 
               
-                <Grid.Col span={{ base: 12, sm: 6, md: 2}}>
+                {/* <Grid.Col span={{ base: 12, sm: 6, md: 2}}>
                   <Role onRoleChange={onRoleChange}></Role>
-                </Grid.Col>
+                </Grid.Col> */}
                 <Grid.Col span={{ base: 12, sm: 6, md: 3}}>
                   <TextInput
                     label="Ad soyad, telefon ve kimlik ara"
