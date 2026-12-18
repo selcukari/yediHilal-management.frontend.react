@@ -14,6 +14,7 @@ import { toast } from '../utils/toastMessages';
 import { formatDate } from '../utils/formatDate';
 import { dateFormatStrings } from '../utils/dateFormatStrings';
 import { useAuthStore } from '~/authContext';
+import { useUserAccess } from '~/utils/userAccess';
 import { type PdfTableColumn } from '../utils/repor/exportToPdf';
 import { calculateColumnWidthUser } from '../utils/repor/calculateColumnWidth';
 import { type ColumnDefinition, type ValueData } from '../utils/repor/exportToExcel';
@@ -74,19 +75,8 @@ export default function User() {
 
   const service = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
 
-  const isUserAdmin = useMemo(() => {
-    const result = currentUser?.userType === 'userLogin';
-    
-    if (!result) {
-      setFilterModel((prev) => ({
-        ...prev,
-        searchText: currentUser?.fullName || undefined,
-        provinceIds: currentUser?.provinceId ? [currentUser.provinceId.toString()] : null
-      }));
-    }
-
-    return result;
-  }, [currentUser]);
+  // Ekran yetki bayrakları: general / admin / branchAndUniversity (~/utils/userAccess)
+  const isUser = useUserAccess();
 
   const handleEdit = (item: any) => {
     userEditRef.current?.openDialog({
@@ -153,7 +143,7 @@ export default function User() {
                 <ActionIcon 
                   variant="light" 
                   color="red"
-                  disabled={!isUserAdmin}
+                  disabled={!isUser.general}
                   onClick={() => handleDelete(item.id)}
                 >
                   <IconTrash size={16} />
@@ -203,13 +193,13 @@ export default function User() {
     }));
   };
 
-  const fetchUsers = async () => {
+  const fetchUsers = async (model: filterModels = filterModel) => {
     open();
 
     const params = {
-      ...filterModel,
-      provinceIds: (filterModel.provinceIds && filterModel.provinceIds?.length > 0) ? filterModel.provinceIds?.join(",") : undefined,
-      searchText: (filterModel.searchText && filterModel.searchText.length > 3 ? filterModel.searchText.trim() : undefined),
+      ...model,
+      provinceIds: (model.provinceIds && model.provinceIds?.length > 0) ? model.provinceIds?.join(",") : undefined,
+      searchText: (model.searchText && model.searchText.length > 3 ? model.searchText.trim() : undefined),
     }
     try {
 
@@ -224,8 +214,11 @@ export default function User() {
         })));
        
       } else {
+        if (getUsers?.length === 0) {
+          toast.info('Kullanıcı Yok! Filtreleme kriterlerinizi kontrol edin.');
+        } else {
         toast.info(`${getUsers?.errors?.length > 0 ? getUsers.errors[0] : 'Kullanıcılar yüklenemedi!'}`);
-
+        }
         setResultData([]);
       }
         close();
@@ -236,13 +229,17 @@ export default function User() {
     }
   };
 
-  useEffect(() => {
-    if (isLoggedIn) {
-      setTimeout(() => {
-        fetchUsers();
-      }, 500);
-    }
-  }, []);
+useEffect(() => {
+  if (!isLoggedIn || !currentUser) return;
+
+  const initial: filterModels = {
+    ...filterModel,
+    provinceIds: isUser.branchAndUniversity && currentUser.provinceId ? [currentUser.provinceId.toString()] : undefined,
+  };
+
+  setFilterModel(initial);
+  fetchUsers(initial);          // state'in güncellenmesini beklemeden doğru değerle istek atar
+}, [isLoggedIn, currentUser?.id]);
 
   const handleSaveSuccess = () => {
 
@@ -342,29 +339,30 @@ export default function User() {
                 Toolbar Filtreleme Alanı
               </Text>
             </div>
-            <Button variant="filled" visibleFrom="xs" leftSection={<IconPlus size={14} />} disabled={!isUserAdmin} onClick={() => userAddRef.current?.openDialog()}>Yeni Ekle</Button>
+            <Button variant="filled" visibleFrom="xs" leftSection={<IconPlus size={14} />} disabled={!isUser.general} onClick={() => userAddRef.current?.openDialog()}>Yeni Ekle</Button>
             {/* Mobile için sadece icon buton */}
             <Button 
               variant="filled" 
               onClick={() => userAddRef.current?.openDialog()}
               hiddenFrom="xs"
-              p="xs" disabled={!isUserAdmin}
+              p="xs" disabled={!isUser.general}
             >
               <IconPlus size={18} />
             </Button>
           </Group>
 
           {/* İçerik Kartları */}
-          {isUserAdmin && 
+          {isUser.general && 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
             <Paper shadow="xs" p="lg" withBorder>
               <Grid>
                 <Grid.Col span={{ base: 12, sm: 6, md: 2}}>
-                  <Country onCountryChange={onCountrySelected}/>
+                  <Country onCountryChange={onCountrySelected} isDisabled={!isUser.admin}/>
                 </Grid.Col>
 
                 <Grid.Col span={{ base: 12, sm: 6, md: 2}}>
-                  <Province onProvinceChange={onProvinceChange} countryId={selectedCountry}/>
+                  <Province onProvinceChange={onProvinceChange} countryId={selectedCountry} isDisabled={!isUser.admin}
+                  valueId={currentUser?.provinceId?.toString()}/>
                 </Grid.Col>
 
               
@@ -412,7 +410,7 @@ export default function User() {
                   >
                     <Button
                       leftSection={<IconFilter size={14} />}
-                      onClick={fetchUsers}>
+                      onClick={() => fetchUsers()}>
                       Filtrele
                     </Button>
                   </Flex>

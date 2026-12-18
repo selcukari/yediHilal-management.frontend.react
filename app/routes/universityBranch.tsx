@@ -47,7 +47,7 @@ export default function Duty() {
   const [resultData, setResultData] = useState<UniversityBranchType[]>([]);
   const [searchText, setSearchText] = useState('');
   const [visible, { open, close }] = useDisclosure(false);
-  const { currentUser } = useAuthStore();
+  const { currentUser, isLoggedIn } = useAuthStore();
   
   const [rowHeaders, setRowHeaders] = useState<Column[]>([
     { field: 'id', header: 'Id' },
@@ -75,10 +75,11 @@ export default function Duty() {
   }, [resultData, searchText]);
 
   useEffect(() => {
-    setTimeout(() => {
-      fetchUniversityBranch();
-    }, 1000);
-  }, []);
+   if (!isLoggedIn) return;
+    
+   fetchUniversityBranch();
+    
+  }, [isLoggedIn]);
 
   const isUserAdmin = useMemo(() => {
     return currentUser?.userType === 'userLogin';

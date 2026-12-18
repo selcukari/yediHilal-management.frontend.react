@@ -17,6 +17,7 @@ import { FileUpload } from '../fileInput';
 import { DayRenderer } from '../../components';
 import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
+import { useUserAccess } from '~/utils/userAccess';
 
 export type MeetingEditDialogControllerRef = {
   openDialog: (value: FormValues) => void;
@@ -50,7 +51,7 @@ const MeetingEdit = forwardRef<MeetingEditDialogControllerRef, MeetingEditProps>
   const service = useMeetingService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   const { currentUser } = useAuthStore();
   const connection = useSignalR();
-  
+  const isUser = useUserAccess();
   const confirmModalRef = useRef<ConfirmModalRef>(null);
 
   const form = useForm<FormValues>({
@@ -84,10 +85,6 @@ const MeetingEdit = forwardRef<MeetingEditDialogControllerRef, MeetingEditProps>
     }
     setIsDisabledSubmit(true);
   }, [form.values]);
-
-  const isUserAdmin = useMemo(() => {
-    return currentUser?.userType === 'userLogin';
-  }, [currentUser]);
 
   // Step validation fonksiyonları
   const validateStep1 = () => {
@@ -333,7 +330,7 @@ const MeetingEdit = forwardRef<MeetingEditDialogControllerRef, MeetingEditProps>
                 required={true}
                 label="İl" 
                 placeholder="İl Seçiniz" 
-                countryId={"1"} disabled={!isUserAdmin}
+                countryId={"1"} disabled={!isUser.admin}
               />
             </Grid.Col>
             <Grid.Col span={4}>

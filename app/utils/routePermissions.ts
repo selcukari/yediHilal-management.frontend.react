@@ -89,6 +89,8 @@ const USER_LOGIN_RULES: RouteRule[] = [
 // Üye Yönetimi ve Temsilcilik Yönetimi bu panelde HER ZAMAN açık (modules: null)
 const BRANCH_LOGIN_RULES: RouteRule[] = [
   { paths: ['/', '/members/:id'], modules: null },
+  { paths: ['/users'], modules: null },
+
   { paths: ['/branches', '/branches/:id'], modules: null },
   { paths: ['/projects'], modules: ['project'] },
   { paths: ['/meetings'], modules: ['meeting'] },

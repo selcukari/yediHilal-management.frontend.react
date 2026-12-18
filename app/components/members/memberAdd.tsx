@@ -15,6 +15,7 @@ import { MemberTypeSelect } from '../addOrEdit/memberTypeSelect';
 import { useAuthStore } from '~/authContext';
 import { DayRenderer } from '../../components';
 import { useSignalR } from '../../context/SignalRContext';
+import { useUserAccess } from '~/utils/userAccess';
 
 export type MemberAddDialogControllerRef = {
   open: () => void;
@@ -54,6 +55,7 @@ const MemberAdd = forwardRef<MemberAddDialogControllerRef, MemberAddProps>(({onS
   const connection = useSignalR();
   
   const { currentUser } = useAuthStore();
+  const isUser = useUserAccess();
 
   const service = useMemberService(import.meta.env.VITE_APP_API_BASE_CONTROLLER);
   
@@ -144,16 +146,6 @@ const MemberAdd = forwardRef<MemberAddDialogControllerRef, MemberAddProps>(({onS
     setIsDisabledReference(!!phoneValue?.trim()); // Eğer phone değeri varsa true, yoksa false
   }, [form.values.phone]);
 
-  const isUserAdmin = useMemo(() => {
-    const result = currentUser?.userType === 'userLogin';
-    if (!result) {
-      form.setFieldValue('provinceId', currentUser?.provinceId?.toString() as string);
-      form.setFieldValue('typeIds', dutyMemberTypeId as string);
-    }
-
-    return result;
-  }, [currentUser]);
-
   // reference alanını izle ve değişiklik olduğunda setIsDisabledCountryCode, setIsDisabledPhone'i güncelle
   useEffect(() => {
     const referenceValue = form.values.referenceId;
@@ -162,15 +154,17 @@ const MemberAdd = forwardRef<MemberAddDialogControllerRef, MemberAddProps>(({onS
   }, [form.values.referenceId]);
 
   const handleSubmit = async (values: FormValues) => {
-    const typeIdVoluntarily = "1";
+
+    var provinceId = isUser.branchAndUniversity ? currentUser?.provinceId : (values.provinceId ? parseInt(values.provinceId) : undefined);
+    var typeIds = isUser.branchAndUniversity ? dutyMemberTypeId : values.typeIds;
 
     setIsDisabledSelect(true);
     const newMemberValue = {
       ...values,
       fullName: values.fullName.trim(),
       deleteMessageTitle: (values.isActive ? undefined : (values.deleteMessageTitle ? values.deleteMessageTitle.trim() : undefined )),
-      typeIds: values.typeIds ? values.typeIds : typeIdVoluntarily,
-      provinceId: values.provinceId ? parseInt(values.provinceId) : undefined,
+      typeIds,
+      provinceId,
       countryId: values.countryId ? parseInt(values.countryId) : undefined,
       referenceId: values.referenceId ? parseInt(values.referenceId) : undefined,
       createdDate: values.createdDate ? new Date(values.createdDate).toISOString() : null,
@@ -273,22 +267,22 @@ const MemberAdd = forwardRef<MemberAddDialogControllerRef, MemberAddProps>(({onS
             <MemberTypeSelect
               form={form}
               required={true}
-              {...form.getInputProps('typeIds')} valueId={isUserAdmin ? null : dutyMemberTypeId}
+              {...form.getInputProps('typeIds')} valueId={isUser.admin ? undefined : dutyMemberTypeId}
             ></MemberTypeSelect>
           </Grid.Col>
 
           <Grid.Col span={6}>
             <CountrySelect 
-              form={form} disabled={!isUserAdmin}
+              form={form} disabled={!isUser.admin}
             />
           </Grid.Col>
 
           <Grid.Col span={6}>
             <ProvinceSelect 
-              form={form} disabled={!isUserAdmin}
+              form={form} disabled={!isUser.admin}
               label="İl" placeholder="İl Seçiniz"
               countryId={form.values.countryId}
-              valueId={isUserAdmin ? null : currentUser?.provinceId?.toString()}
+              valueId={isUser.admin ? undefined : currentUser?.provinceId?.toString()}
             />
           </Grid.Col>
 
@@ -335,11 +329,6 @@ const MemberAdd = forwardRef<MemberAddDialogControllerRef, MemberAddProps>(({onS
             <fieldset style={{ border: '1px solid #e9ecef', borderRadius: '8px', padding: '16px' }}>
               <legend style={{ padding: '0 8px', fontWeight: 600 }}>Durum Ayarları</legend>
               <Group gap="lg">
-                <Switch 
-                  label="Üye Durumu" 
-                  checked={form.values.isActive}
-                  onChange={(event) => form.setFieldValue('isActive', event.currentTarget.checked)}
-                />
                 <Switch label="Sms Durumu" checked={form.values.isSms} onChange={(event) => form.setFieldValue('isSms', event.currentTarget.checked)}
                 />
                 <Switch label="Mail Durumu" checked={form.values.isMail} onChange={(event) => form.setFieldValue('isMail', event.currentTarget.checked)}
@@ -349,8 +338,6 @@ const MemberAdd = forwardRef<MemberAddDialogControllerRef, MemberAddProps>(({onS
           </Grid.Col>
 
           <Grid.Col span={6}>
-            <Textarea mt="md" label="Silme nedeni" placeholder="messaj..." withAsterisk disabled={form.values.isActive} {...form.getInputProps('deleteMessageTitle')}
-            />
           </Grid.Col>
           <Grid.Col span={6}>
             <DateTimePicker dropdownType="modal" label="İlk Kayıt Tarihi" placeholder="kayıt tarihi" clearable

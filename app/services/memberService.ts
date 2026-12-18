@@ -144,5 +144,22 @@ export function useMemberService(controller: string) {
     }
   };
 
-  return { addMember, members, updateMember, member, deleteMember, membersInCache, addExternalMember, addMemberByAi };
+  const membersInCacheReferans = async (countryId?: string) => {
+    const turkeyCountryId = 1;
+
+    try {
+
+      const res = await api.get(`/${controller}/getMembersReferans`,{
+        params: {
+          ...(countryId ? { countryId: parseInt(countryId)} : { countryId: turkeyCountryId }),
+        }
+      });
+
+      return res.data.data;
+    } catch (error: any) {
+      return error;
+    }
+  };
+
+  return { addMember, members, updateMember, membersInCacheReferans, member, deleteMember, membersInCache, addExternalMember, addMemberByAi };
 }

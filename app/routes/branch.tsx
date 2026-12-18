@@ -20,7 +20,7 @@ import { Link, useNavigate } from 'react-router';
 import { Anchor } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useOrganizationService } from '~/services/organizationService';
-
+import { useUserAccess } from '~/utils/userAccess';
 interface Column {
   field: keyof BranchType;
   header: string;
@@ -52,7 +52,7 @@ export default function Branch() {
   const [resultData, setResultData] = useState<BranchType[]>([]);
   const [searchText, setSearchText] = useState('');
   const [visible, { open, close }] = useDisclosure(false);
-  const { currentUser } = useAuthStore();
+  const { currentUser, isLoggedIn } = useAuthStore();
   
   const [rowHeaders, setRowHeaders] = useState<Column[]>([
     { field: 'id', header: 'Id' },
@@ -69,7 +69,7 @@ export default function Branch() {
   ]);
   const branchAddRef = useRef<BranchAddDialogControllerRef>(null);
   const branchEditRef = useRef<BranchEditDialogControllerRef>(null);
-
+  const isUser = useUserAccess();
   const service = useBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   // Başkan, Temsilcilik Yönetimi'ndeki aktif "Temsilcilik Başkanı" görevinden okunur (eski başkan alanı yalnızca giriş hesabıdır).
   const org = useOrganizationService('branch');
@@ -93,14 +93,10 @@ export default function Branch() {
   }, [resultData, searchText]);
 
   useEffect(() => {
-    setTimeout(() => {
+  if (!isLoggedIn) return;
+    
       fetchBranch();
-    }, 1000);
-  }, []);
-
-  const isUserAdmin = useMemo(() => {
-    return currentUser?.userType === 'userLogin';
-  }, [currentUser]);
+  }, [isLoggedIn]);
 
   const handleEdit = (item: BranchType) => {
     branchEditRef.current?.openDialog({
@@ -206,7 +202,7 @@ export default function Branch() {
                 <Tooltip label="Sil">
                 <ActionIcon 
                   variant="light" 
-                  color="red" disabled={!isUserAdmin}
+                  color="red" disabled={!isUser.admin}
                   onClick={() => handleDelete(item.id)}
                 >
                   <IconTrash size={16} />
@@ -229,7 +225,7 @@ export default function Branch() {
      open();
 
      try {
-      const headId = !isUserAdmin ? currentUser.id as number : undefined;
+      const headId = !isUser.admin ? currentUser.id as number : undefined;
       const getBranches = await service.getBranches(headId);
       if (getBranches && getBranches.length > 0) {
         setResultData(getBranches.map((branch: BranchType) => ({

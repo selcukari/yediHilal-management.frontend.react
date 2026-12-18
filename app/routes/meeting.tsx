@@ -51,7 +51,7 @@ export default function Meeting() {
   const [searchText, setSearchText] = useState('');
   const [filterProvinceIds, setFilterProvinceIds] = useState<string[] | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<string>("1");
-  const { currentUser } = useAuthStore();
+  const { currentUser, isLoggedIn } = useAuthStore();
 
   const meetingAddRef = useRef<MeetingAddDialogControllerRef>(null);
   const meetingEditRef = useRef<MeetingEditDialogControllerRef>(null);
@@ -72,10 +72,10 @@ export default function Meeting() {
   ]);
 
   useEffect(() => {
-    setTimeout(() => {
-      fetchProject();
-    }, 1000);
-  }, []);
+    if (!isLoggedIn) return;
+    
+    fetchProject();
+  }, [isLoggedIn]);
 
   const isUserAdmin = useMemo(() => {
     const result = currentUser?.userType === 'userLogin';

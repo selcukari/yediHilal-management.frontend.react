@@ -17,7 +17,7 @@ export function ReferansMemberSelect({ form, countryId, isDisabled = false, memb
     queryKey: ["referansMembers", countryId],
     enabled: !!countryId, // countryId boşsa API çağrısı yapmaz
     queryFn: async () => {
-      const response = await service.membersInCache(countryId);
+      const response = await service.membersInCacheReferans(countryId);
 
       return (response ?? []).map((c: any) => ({
         value: String(c.id),

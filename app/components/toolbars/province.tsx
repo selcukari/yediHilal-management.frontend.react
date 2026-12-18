@@ -35,7 +35,7 @@ export function Province({
   
   useEffect(() => {
     setProvince(valueId ? [valueId] : undefined);
-  }, [countryId]);
+  }, [countryId, valueId]);
 
 
   const { data: provinces = [] } = useQuery({

@@ -14,6 +14,7 @@ import { formatDate } from '../../utils/formatDate';
 import { dateFormatStrings } from '../../utils/dateFormatStrings';
 import { useVehicleService } from '../../services/vehicleService';
 import { MenuActionButton } from '../../components'
+import { useAuthStore } from '~/authContext';
 import { type ColumnDefinition, type ValueData } from '../../utils/repor/exportToExcel';
 import { type PdfTableColumn } from '../../utils/repor/exportToPdf';
 import { calculateColumnWidthMember } from '../../utils/repor/calculateColumnWidth';
@@ -43,7 +44,7 @@ export default function VehicleDeposit() {
   const [vehicleDepositData, setVehicleDepositData] = useState<VehicleData[]>([]);
   const [visible, { open, close }] = useDisclosure(false);
   const [searchText, setSearchText] = useState('');
-
+  const { isLoggedIn } = useAuthStore();
   const service = useVehicleService(import.meta.env.VITE_APP_API_VEHICLE_CONTROLLER);
 
   const vehicleDepositAdd = useRef<VehicleDepositAddDialogControllerRef>(null);
@@ -74,10 +75,10 @@ export default function VehicleDeposit() {
   }, [vehicleDepositData, searchText]);
 
   useEffect(() => {
-    setTimeout(() => {
+  if (!isLoggedIn) return;
+    
       fetchVehicleDeposit();
-    }, 1000);
-  }, []);
+  }, [isLoggedIn]);
 
   const diffDateTimeForColor = (date?: string) => {
     if (!date) return "red"; // Tarih yoksa kırmızı döner, teslin tarihi 30 gecer ise red

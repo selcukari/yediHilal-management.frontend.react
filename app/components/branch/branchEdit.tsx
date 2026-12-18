@@ -20,6 +20,7 @@ import { FileUpload } from '../fileInput';
 import { DayRenderer } from '../../components';
 import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
+import { useUserAccess } from '~/utils/userAccess';
 
 export type BranchEditDialogControllerRef = {
   openDialog: (value: FormValues) => void;
@@ -72,7 +73,7 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
   const [branchHeadDutyId, setBranchHeadDutyIdDutyId] = useState<string>("19");
   const { currentUser } = useAuthStore();
   const connection = useSignalR();
-  
+  const isUser = useUserAccess();
   const service = useBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   const serviceUser = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
 
@@ -126,10 +127,6 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
     // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
     return () => connection.off('ReceiveValueUpdated');
   }, [connection]);
-
-  const isUserAdmin = useMemo(() => {
-    return currentUser?.userType === 'userLogin';
-  }, [currentUser]);
 
   const handleSubmit = async (values: FormValues) => {
     setIsDisabledSubmit(true);
@@ -257,7 +254,7 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
               <Select
                 label="Sisteme giriş hesabı (eski başkan alanı)" description="Başkan, aktif Temsilcilik Başkanı görevinden okunur; burası yalnızca temsilcilik giriş hesabıdır." placeholder="Kullanıcı hesabı seçiniz" data={branchHeadUserData.map(item => ({ value: item.id, label: item.fullName }))}
                 searchable clearable maxDropdownHeight={200} value={form.values.branchHeadId}
-                nothingFoundMessage="Temsilcilik başkan alan bulunamadı..." required disabled={!isUserAdmin}
+                nothingFoundMessage="Temsilcilik başkan alan bulunamadı..." required disabled={!isUser.admin}
                 onChange={(value) => form.setFieldValue('branchHeadId', value)}
               />
             </Grid.Col>

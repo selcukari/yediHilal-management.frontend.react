@@ -19,6 +19,7 @@ import { type ColumnDefinition, type ValueData } from '../../utils/repor/exportT
 import { type PdfTableColumn } from '../../utils/repor/exportToPdf';
 import { calculateColumnWidthMember } from '../../utils/repor/calculateColumnWidth';
 import { mockDataFuelTypes, mockDataTransmissionTypes, mockDataFuelLevel } from '../../utils/vehicleMockData';
+import { useAuthStore } from '~/authContext';
 
 interface Column {
   field: keyof VehicleData;
@@ -59,6 +60,7 @@ export default function Vehicle() {
   const [fuelType, setfuelType] = useState<string | null>('');
   const [searchText, setSearchText] = useState('');
 
+  const { isLoggedIn } = useAuthStore();
   const service = useVehicleService(import.meta.env.VITE_APP_API_VEHICLE_CONTROLLER);
 
   const vehicleAdd = useRef<VehicleAddDialogControllerRef>(null);
@@ -110,10 +112,10 @@ export default function Vehicle() {
   }, [vehicleData, searchText, fuelType, transmissionType, fuelLevel]);
 
   useEffect(() => {
-    setTimeout(() => {
+    if (!isLoggedIn) return;
+
       fetchVehicle();
-    }, 1000);
-  }, []);
+  }, [isLoggedIn]);
 
   const diffDateTimeForColor = (date?: string) => {
     if (!date) return "green";
