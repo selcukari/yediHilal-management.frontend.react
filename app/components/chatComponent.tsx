@@ -26,10 +26,10 @@ export function ChatComponent({ title = "YediHilal AI Asistan", height = 600 }: 
   // Servisimizi "chat" controller'ı ile başlatıyoruz
   const service = useOpenApiService();
 
-  // 1. Oturum Başlatma (Giriş yapmayan kullanıcılar için defaultUser kullanılır)
+  // 1. Oturum Başlatma (API üzerinden; kullanıcı sunucuda oturumdan belirlenir)
   const initChat = async () => {
     try {
-      const sessionData = await service.createSession(); // openApiService içindeki defaultUser'ı kullanır
+      const sessionData = await service.createSession();
       setSessionId(sessionData.session_id);
       setMessages([]);
     } catch (error) {
@@ -96,7 +96,7 @@ export function ChatComponent({ title = "YediHilal AI Asistan", height = 600 }: 
     } catch (error: any) {
       if (error.name !== 'AbortError') {
         setMessages(prev => prev.map(msg => 
-          msg.id === botMsgId ? { ...msg, text: "Bir hata oluştu, lütfen tekrar deneyin." } : msg
+          msg.id === botMsgId ? { ...msg, text: error?.message || "Bir hata oluştu, lütfen tekrar deneyin." } : msg
         ));
       }
     } finally {
