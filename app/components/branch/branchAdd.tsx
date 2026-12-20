@@ -16,6 +16,7 @@ import { toast } from '../../utils/toastMessages';
 import { FileUpload } from '../fileInput';
 import { DayRenderer } from '../../components';
 import { useSignalR } from '../../context/SignalRContext';
+import herhangiBiriVarMi from '~/utils/herhangiBiriVarMi';
 
 export type BranchAddDialogControllerRef = {
   openDialog: () => void;
@@ -52,7 +53,7 @@ const BranchAdd = forwardRef<BranchAddDialogControllerRef, UserAddProps>(({onSav
   const [isDisabledSubmit, setIsDisabledSubmit] = useState(false);
   const [opened, { open, close }] = useDisclosure(false);
   const [userData, setUserData] = useState<GetUserData[]>([]);
-  const [branchHeadDutyId, setBranchHeadDutyIdDutyId] = useState<string>("19");
+  const [branchHeadDutyId] = useState<string>("3,19");
   
   const service = useBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   const serviceUser = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
@@ -184,12 +185,8 @@ const BranchAdd = forwardRef<BranchAddDialogControllerRef, UserAddProps>(({onSav
       const getUsers: any[] | null | any = await serviceUser.users(params);
       
       if (getUsers && getUsers.length > 0) {
-        const newUsers = getUsers.map(u => ({
-          ...u,
-          duties: u.duties ? last(JSON.parse(u.duties as string)) : { ids: "", names: "" }
-        }));
 
-        setUserData(newUsers.filter(u => u.duties?.ids?.includes(branchHeadDutyId))?.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
+        setUserData(getUsers.filter(u => herhangiBiriVarMi(u.dutyIds || '', branchHeadDutyId))?.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
       } else {
         toast.info(`${getUsers?.errors?.length > 0 ? getUsers.errors[0] : 'Şubeler yüklenemedi!'}`);
         setUserData([]);

@@ -5,8 +5,8 @@ import {
   NavLink, Flex, Text, Stack, Divider, Group, ScrollArea, AppShell,
 } from '@mantine/core';
 import {
-  IconUsers, IconFileCheck, IconClipboardList,
-  IconChevronRight, IconChevronDown, IconUser,
+  IconUsers, IconFileCheck, IconClipboardList, IconUser,
+  IconChevronRight, IconChevronDown,
   IconSchool, IconCalendarTime, IconSpeakerphone,
 } from '@tabler/icons-react';
 import { useNavigate, useLocation } from 'react-router';
@@ -49,6 +49,7 @@ const menuItems: MenuItem[] = [
       { label: 'Ürün Taleplerim', key: 'requestStock', link: '/requestStocks' },
      ],
    },
+  { icon: IconUser, label: 'Kullanıcı Yönetimi', key: 'user', link: '/users' },
   { icon: IconSpeakerphone, label: 'Duyurular', key: 'announcement', link: '/announcements' },
   // { label: 'Finans Yönetimi', key: 'finance', link: '/financeManagements',
   //   children: [
@@ -56,7 +57,6 @@ const menuItems: MenuItem[] = [
   //     { icon: IconPhoneCall, label: 'Arama Takip', key: 'phoneCallTracking', link: '/phoneCallTrackings' },
   //   ], 
   // },
-  // { icon: IconUser, label: 'Kullanıcı Yönetimi', key: 'user', link: '/users' },
 ];
 
 // Recursive function to find all menu items including nested children

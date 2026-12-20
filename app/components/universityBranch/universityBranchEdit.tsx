@@ -18,6 +18,7 @@ import { dateFormatStrings } from '../../utils/dateFormatStrings';
 import { formatDate } from '../../utils/formatDate';
 import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
+import herhangiBiriVarMi from '~/utils/herhangiBiriVarMi';
 
 export type UniversityBranchEditDialogControllerRef = {
   openDialog: (value: FormValues) => void;
@@ -68,7 +69,7 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
   const [opened, { open, close }] = useDisclosure(false);
   const [branchHeadUserData, setBranchHeadUserData] = useState<GetUserData[]>([]);
   const [sancaktarUserData, setSancaktarUserData] = useState<SancaktarDataGorevatama[]>([]);
-  const [universityBranchHeadDutyId, setUniversityBranchHeadDutyIdDutyId] = useState<string>("20");
+  const [universityBranchHeadDutyId] = useState<string>("6,20");
   const { currentUser } = useAuthStore();
   const connection = useSignalR();
   
@@ -199,12 +200,8 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
       const getUsers: any[] | null | any = await serviceUser.users(params);
       
       if (getUsers && getUsers.length > 0) {
-        const newUsers = getUsers.map(u => ({
-          ...u,
-          duties: u.duties ? last(JSON.parse(u.duties as string)) : { ids: "", names: "" }
-        }));
-
-        setBranchHeadUserData(newUsers.filter(u => u.duties?.ids?.includes(universityBranchHeadDutyId))?.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
+      
+        setBranchHeadUserData(getUsers.filter(u => herhangiBiriVarMi(u.dutyIds || '', universityBranchHeadDutyId))?.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
       } else {
         toast.info(`${getUsers?.errors?.length > 0 ? getUsers.errors[0] : 'Hiçbir veri yok!'}`);
         setBranchHeadUserData([]);

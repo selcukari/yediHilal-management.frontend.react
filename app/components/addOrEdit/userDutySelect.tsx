@@ -27,16 +27,16 @@ export function UserDutySelect({ form, required = false, isDisabled = false }: D
   });
 
   // Form değerini string'ten array'e çevir
-  const selectedValues = form.values.dutiesIds 
-    ? form.values.dutiesIds.split(',').filter(Boolean)
+  const selectedValues = form.values.dutyIds 
+    ? form.values.dutyIds.split(',').filter(Boolean)
     : [];
 
   // Değer değiştiğinde array'i string'e çevirip form'a set et
   const handleChange = (values: string[]) => {
-    form.setFieldValue('dutiesIds', values.join(','));
+    form.setFieldValue('dutyIds', values.join(','));
   };
   // Form'dan error mesajını al
-  const error = form.errors.dutiesIds;
+  const error = form.errors.dutyIds;
 
   return (
     <MultiSelect

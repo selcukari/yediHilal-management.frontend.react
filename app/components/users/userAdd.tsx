@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { useDisclosure } from '@mantine/hooks';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Modal, TextInput, Flex, Button, Select, Stack, Grid, PasswordInput, Switch, Textarea } from '@mantine/core';
+import { Modal, TextInput, Button, Select, Stack, Grid, PasswordInput, Switch, Textarea } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconCancel, IconCheck } from '@tabler/icons-react';
 import { isEquals } from '~/utils/isEquals';
@@ -73,7 +73,6 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
       provinceId: '',
       districtId: '',
       password: '',
-      dutiesIds: '',
       dutyIds: '',
       isActive: true,
       deleteMessageTitle: '',
@@ -81,7 +80,7 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
     validate: {
       fullName: (value) => (value.trim().length < 5 ? 'İsim en az 5 karakter olmalı' : null),
       password: (value) => (value.trim().length < 5 ? 'Şifre en az 5 karakter olmalı' : null),
-      dutiesIds: (value) => ((value && value?.length >= 1) ? null : 'Görev en az 1 tane olmalı'),
+      dutyIds: (value) => ((value && value?.length >= 1) ? null : 'Görev en az 1 tane olmalı'),
       provinceId: (value) => (value ? null : 'İl alanı zorunlu'),
       identificationNumber: (value) => {
         if (!value?.trim()) return null;
@@ -164,7 +163,7 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
         districtId: values.districtId ? parseInt(values.districtId) : undefined,
         countryId: values.countryId ? parseInt(values.countryId) : undefined,
         roleId: values.roleId ? parseInt(values.roleId) : undefined,
-        dutyIds: values.dutiesIds ? values.dutiesIds.toString() : '',
+        dutyIds: values.dutyIds ? values.dutyIds.toString() : '',
       };
 
       return await service.addUser(newMemberValue);
@@ -373,7 +372,7 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
             <UserDutySelect
               form={form}
               required={true}
-              {...form.getInputProps('dutiesIds')}
+              {...form.getInputProps('dutyIds')}
             />
           </Grid.Col>
           { isUser.admin && (

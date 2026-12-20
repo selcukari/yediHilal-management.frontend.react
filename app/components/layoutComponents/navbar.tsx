@@ -57,13 +57,12 @@ export function Navbar({ opened, toggle }: NavbarProps) {
           districtId: getUser.districtId?.toString(), 
           countryId: getUser.countryId?.toString(),
           provinceId: getUser.provinceId?.toString(),
-          dutiesIds: duties && duties[duties.length - 1]?.ids as string,
-          duties: duties, 
+          dutyIds: getUser.dutyIds || "",
           deleteMessageTitle: getUser.deleteMessageTitle?.toString(),
           updateDate: getUser.updateDate,
         });
       } else {
-        toast.info('Yetkiniz bulunmamaktadır!');
+        toast.info(`${getUser?.errors?.length > 0 ? getUser.errors[0] : 'Kullanıcı bilgileri yüklenemedi!'}`);
       }
     }
   };

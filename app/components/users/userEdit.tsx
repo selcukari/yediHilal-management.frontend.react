@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useState, useRef, useMemo } from 'react';
 import { useDisclosure } from '@mantine/hooks';
 import { omit, clone } from 'ramda';
-import { Modal, TextInput, Paper, Title, Table, Flex, Button, Stack, Grid, PasswordInput, Group, Switch, Textarea } from '@mantine/core';
+import { Modal, TextInput, Flex, Button, Stack, Grid, PasswordInput, Group, Switch, Textarea } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconCancel, IconCheck } from '@tabler/icons-react';
 import { isEquals } from '~/utils/isEquals';
@@ -56,8 +56,6 @@ type FormValues = {
   createdDate?: string;
   password: string;
   updateDate?: string;
-  duties?: DutiesType[];
-  dutiesIds?: string;
   dutyIds?: string;
   deleteMessageTitle?: string;
 };
@@ -65,14 +63,12 @@ type FormValues = {
 const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSaveSuccess}, ref) => {
   const [opened, { open, close }] = useDisclosure(false);
 
-  const [resultDutyData, setresultDutyData] = useState<DutiesType[]>([]);
   const [isDisabledSubmit, setIsDisabledSubmit] = useState(false);
   const connection = useSignalR();
   const isUser = useUserAccess();
   const service = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   
   const confirmModalRef = useRef<ConfirmModalRef>(null);
-  const { currentUser } = useAuthStore();
 
   const form = useForm<FormValues>({
     mode: 'controlled',
@@ -93,14 +89,11 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
       updateDate: "",
       password: '',
       moduleRoles: '',
-      duties: [],
-      dutiesIds: '',
       dutyIds: '',
       deleteMessageTitle: '',
     },
     validate: {
       fullName: (value) => (value.trim().length < 5 ? 'İsim en az 5 karakter olmalı' : null),
-      dutiesIds: (value) => ((value && value?.length >= 1) || isUser.admin ? null : 'Görev en az 1 tane olmalı'),
       provinceId: (value) => (value ? null : 'İl alanı zorunlu'),
       // Boş = mevcut şifre korunur; doluysa en az 5 karakter
       password: (value) => (value && value.trim().length > 0 && value.trim().length < 5 ? 'Şifre en az 5 karakter olmalı' : null),
@@ -145,7 +138,6 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
   const openDialog = (value: FormValues) => {
 
     if (value) {
-      setresultDutyData(value.duties as DutiesType[] || []);
       form.setInitialValues(clone(value));
 
       // Önce initial values'ı set et
@@ -163,15 +155,14 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
     setIsDisabledSubmit(true);
 
     const newUserValue = {
-      ...omit(['createdDate', 'updateDate', 'dutiesIds'], values),
+      ...omit(['createdDate', 'updateDate', ], values),
       deleteMessageTitle: (values.isActive ? undefined : (values.deleteMessageTitle ? values.deleteMessageTitle.trim() : undefined )),
       fullName: values.fullName.trim(),
       provinceId: values.provinceId ? parseInt(values.provinceId) : undefined,
       districtId: values.districtId ? parseInt(values.districtId) : undefined,
       countryId: values.countryId ? parseInt(values.countryId) : undefined,
       roleId: values.roleId ? parseInt(values.roleId) : undefined,
-      // duties: resultDutyData ? JSON.stringify(resultDutyData) : undefined,
-      dutyIds: values.dutiesIds ? values.dutiesIds.toString() : '',
+      dutyIds: values.dutyIds ? values.dutyIds.toString() : '',
     }
 
     const result = await service.updateUser(newUserValue);
@@ -233,15 +224,6 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
     openDialog,
     close,
   }));
-
-  // raportdata
-  const raportProjectData = useMemo(() => {
-    return resultDutyData.map((dutiesType: DutiesType) => ({
-      ...dutiesType,
-      authorizedPersonName: dutiesType.authorizedPersonName ?
-        `${dutiesType.authorizedPersonName}-${form.values.countryCode}${form.values.phone}` : "",
-    }))
-  }, [resultDutyData])
   
   return (<>
     <Modal
@@ -360,7 +342,7 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
               form={form}
               required={true}
               isDisabled={!isUser.admin}
-              {...form.getInputProps('dutiesIds')}
+              {...form.getInputProps('dutyIds')}
             />
           </Grid.Col>
           <Grid.Col span={6}>
@@ -397,9 +379,7 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
               {...form.getInputProps('deleteMessageTitle')}
             />
           </Grid.Col>
-         
         
-
           <Grid.Col span={6} offset={4}>
             <Button variant="filled" size="xs" radius="xs" mr={2} onClick={dialogClose} leftSection={<IconCancel size={14} />}color="red">
               İptal

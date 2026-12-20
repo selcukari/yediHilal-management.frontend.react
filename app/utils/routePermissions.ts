@@ -95,7 +95,7 @@ const BRANCH_LOGIN_RULES: RouteRule[] = [
   { paths: ['/projects'], modules: ['project'] },
   { paths: ['/meetings'], modules: ['meeting'] },
   { paths: ['/requestStocks'], modules: ['stockRequest', 'requestStock'] },
-  { paths: ['/users'], modules: ['user'] },
+  { paths: ['/users'], modules: null },
   { paths: ['/announcements'], modules: ['announcement'] },
 ];
 
@@ -107,7 +107,7 @@ const UNIVERSITY_LOGIN_RULES: RouteRule[] = [
   { paths: ['/projects'], modules: ['project'] },
   { paths: ['/meetings'], modules: ['meeting'] },
   { paths: ['/requestStocks'], modules: ['stockRequest', 'requestStock'] },
-  { paths: ['/users'], modules: ['user'] },
+  { paths: ['/users'], modules: null },
   { paths: ['/announcements'], modules: ['announcement'] },
 ];
 

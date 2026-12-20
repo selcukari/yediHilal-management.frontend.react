@@ -96,10 +96,8 @@ export default function User() {
      provinceId: item.provinceId?.toString(),
      deleteMessageTitle: item.deleteMessageTitle?.toString(),
      createdDate: item.createdDate,
-     duties: (item.duties && item.duties) as DutiesType[],
-     dutiesIds: item.duties && item.duties[item.duties.length -1].ids as string,
+     dutyIds: item.dutyIds || "",
      updateDate: item.updateDate,
-     dutyIds: item.dutyIds,
     });
   };
 

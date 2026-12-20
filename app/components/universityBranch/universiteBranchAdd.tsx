@@ -13,6 +13,7 @@ import { useUniversityBranchService } from '../../services/universityBranchServi
 import { toast } from '../../utils/toastMessages';
 import { FileUpload } from '../fileInput';
 import { useSignalR } from '../../context/SignalRContext';
+import herhangiBiriVarMi from '~/utils/herhangiBiriVarMi';
 
 export type UniversityBranchAddDialogControllerRef = {
   openDialog: () => void;
@@ -43,7 +44,7 @@ const UniversityBranchAdd = forwardRef<UniversityBranchAddDialogControllerRef, U
   const [isDisabledSubmit, setIsDisabledSubmit] = useState(false);
   const [opened, { open, close }] = useDisclosure(false);
   const [userData, setUserData] = useState<GetUserData[]>([]);
-  const [branchHeadDutyId, setBranchHeadDutyIdDutyId] = useState<string>("20");
+  const [branchHeadDutyId] = useState<string>("6,20");
   const connection = useSignalR();
   
   const service = useUniversityBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
@@ -162,12 +163,8 @@ const UniversityBranchAdd = forwardRef<UniversityBranchAddDialogControllerRef, U
       const getUsers: any[] | null | any = await serviceUser.users(params);
       
       if (getUsers && getUsers.length > 0) {
-        const newUsers = getUsers.map(u => ({
-          ...u,
-          duties: u.duties ? last(JSON.parse(u.duties as string)) : { ids: "", names: "" }
-        }));
 
-        setUserData(newUsers.filter(u => u.duties?.ids?.includes(branchHeadDutyId))?.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
+        setUserData(getUsers.filter(u => herhangiBiriVarMi(u.dutyIds || '', branchHeadDutyId))?.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
       } else {
         toast.info(`${getUsers?.errors?.length > 0 ? getUsers.errors[0] : 'Hiçbir veri yok!'}`);
         setUserData([]);

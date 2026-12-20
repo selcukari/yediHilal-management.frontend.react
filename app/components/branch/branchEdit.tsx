@@ -18,9 +18,9 @@ import { useBranchService } from '../../services/branchService';
 import { toast } from '../../utils/toastMessages';
 import { FileUpload } from '../fileInput';
 import { DayRenderer } from '../../components';
-import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
 import { useUserAccess } from '~/utils/userAccess';
+import herhangiBiriVarMi from '~/utils/herhangiBiriVarMi';
 
 export type BranchEditDialogControllerRef = {
   openDialog: (value: FormValues) => void;
@@ -70,8 +70,7 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
   const [isDisabledSubmit, setIsDisabledSubmit] = useState(false);
   const [opened, { open, close }] = useDisclosure(false);
   const [branchHeadUserData, setBranchHeadUserData] = useState<GetUserData[]>([]);
-  const [branchHeadDutyId, setBranchHeadDutyIdDutyId] = useState<string>("19");
-  const { currentUser } = useAuthStore();
+  const [branchHeadDutyId] = useState<string>("3,19");
   const connection = useSignalR();
   const isUser = useUserAccess();
   const service = useBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
@@ -209,12 +208,8 @@ const BranchEdit = forwardRef<BranchEditDialogControllerRef, UserAddProps>(({onS
       const getUsers: any[] | null | any = await serviceUser.users(params);
       
       if (getUsers && getUsers.length > 0) {
-        const newUsers = getUsers.map(u => ({
-          ...u,
-          duties: u.duties ? last(JSON.parse(u.duties as string)) : { ids: "", names: "" }
-        }));
 
-        setBranchHeadUserData(newUsers.filter(u => u.duties?.ids?.includes(branchHeadDutyId))?.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
+        setBranchHeadUserData(getUsers.filter(u => herhangiBiriVarMi(u.duties?.ids || '', branchHeadDutyId))?.map((i: any) => ({ id: i.id.toString(), fullName: i.fullName })));
       } else {
         toast.info(`${getUsers?.errors?.length > 0 ? getUsers.errors[0] : 'Şubeler yüklenemedi!'}`);
         setBranchHeadUserData([]);

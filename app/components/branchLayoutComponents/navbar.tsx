@@ -60,7 +60,7 @@ export function Navbar({ opened, toggle }: NavbarProps) {
                 updateDate: getUser.updateDate,
               });
             } else {
-              toast.info('Yetkiniz bulunmamaktadır!');
+              toast.info(`${getUser?.errors?.length > 0 ? getUser.errors[0] : 'Kullanıcı bilgileri yüklenemedi!'}`);
             }
           }
         };
