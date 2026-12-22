@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Alert as OrgAlert, Anchor } from '@mantine/core';
 import { forwardRef, useImperativeHandle, useState, useRef, useEffect, useMemo } from 'react';
 import { useDisclosure } from '@mantine/hooks';
-import { last, clone, omit } from 'ramda';
+import { clone, omit } from 'ramda';
 import { Modal, TextInput, Button, Stack,ActionIcon, Tooltip, Group, Textarea, Title, Table, Paper, Grid, Flex, Select } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconCancel, IconCheck, IconTrash, IconPlus } from '@tabler/icons-react';
@@ -16,9 +16,9 @@ import { toast } from '../../utils/toastMessages';
 import { FileUpload } from '../fileInput';
 import { dateFormatStrings } from '../../utils/dateFormatStrings';
 import { formatDate } from '../../utils/formatDate';
-import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
 import herhangiBiriVarMi from '~/utils/herhangiBiriVarMi';
+import { useUserAccess } from '~/utils/userAccess';
 
 export type UniversityBranchEditDialogControllerRef = {
   openDialog: (value: FormValues) => void;
@@ -70,8 +70,8 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
   const [branchHeadUserData, setBranchHeadUserData] = useState<GetUserData[]>([]);
   const [sancaktarUserData, setSancaktarUserData] = useState<SancaktarDataGorevatama[]>([]);
   const [universityBranchHeadDutyId] = useState<string>("6,20");
-  const { currentUser } = useAuthStore();
   const connection = useSignalR();
+  const isUser = useUserAccess();
   
   const service = useUniversityBranchService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   const serviceUser = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
@@ -105,12 +105,8 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
     });
   
     // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
-      return () => connection.off('ReceiveValueUpdated');
+    return () => connection.off('ReceiveValueUpdated');
   }, [connection]);
-
-  const isUserAdmin = useMemo(() => {
-    return currentUser?.userType === 'userLogin';
-  }, [currentUser]);
 
   const handleSubmit = async (values: FormValues) => {
     setIsDisabledSubmit(true);
@@ -312,7 +308,7 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
               <Select
                 label="Sisteme giriş hesabı (eski başkan alanı)" description="Başkan, aktif Üniversite Başkanı görevinden okunur; burası yalnızca üniversite giriş hesabıdır." placeholder="Kullanıcı hesabı seçiniz" data={branchHeadUserData.map(item => ({ value: item.id, label: item.fullName }))}
                 searchable clearable maxDropdownHeight={200} value={form.values.branchHeadId}
-                nothingFoundMessage="Üniversite başkan alan bulunamadı..." required disabled={!isUserAdmin}
+                nothingFoundMessage="Üniversite başkan alan bulunamadı..." required disabled={!isUser.admin}
                 onChange={(value) => form.setFieldValue('branchHeadId', value)}
               />
             </Grid.Col>
