@@ -7,8 +7,6 @@ import {  Modal,  Select,  Button,  Stack,  Grid,  TextInput,
 import { IconCancel, IconCheck } from '@tabler/icons-react';
 import { isEquals } from '~/utils/isEquals';
 import ConfirmModal, { type ConfirmModalRef } from '../confirmModal';
-import { useMemberService } from '../../services/memberService';
-import { usePhoneCallTrackingService } from '../../services/phoneCallTrackingService';
 import { toast } from '../../utils/toastMessages';
 
 export type PhoneCallStatuDialogControllerRef = {
