@@ -12,16 +12,8 @@ interface NavbarProps {
   toggle: () => void;
 }
 
-interface DutiesType {
-  ids: string;
-  names: string;
-  createDate: string;
-  authorizedPersonId: number;
-  authorizedPersonName: string;
-}
-
 export function Navbar({ opened, toggle }: NavbarProps) {
-  const { isLoggedIn, logout, currentUser } = useAuthStore();
+  const { isLoggedIn, currentUser } = useAuthStore();
   const navigate = useNavigate();
   const { handleLogout } = useAuthActions();
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
@@ -39,7 +31,6 @@ export function Navbar({ opened, toggle }: NavbarProps) {
       if (currentUser?.id) {
         const getUser = await service.user(currentUser.id as number);
         if (getUser && getUser?.id && getUser?.fullName) {
-          const duties = (getUser.duties ? JSON.parse(getUser.duties) : []) as DutiesType[];
   
           userEditRef.current?.openDialog({
             id: getUser.id,
@@ -103,8 +94,8 @@ export function Navbar({ opened, toggle }: NavbarProps) {
               <Menu.Dropdown>
                 <Menu.Label>Hesap</Menu.Label>
                 <Menu.Item leftSection={<IconUser size={14} />} onClick={handleEdit}>
-                                  Profili Düzenle
-                                </Menu.Item>
+                  Profili Düzenle
+                </Menu.Item>
                 {/* Dark/Light Mode Switch */}
                 <Menu.Item
                   leftSection={colorScheme === 'dark' ? <IconMoon size={14} /> : <IconSun size={14} />}
