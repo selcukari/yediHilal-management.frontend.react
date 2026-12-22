@@ -40,7 +40,6 @@ export function Navbar({ opened, toggle }: NavbarProps) {
     if (currentUser?.id) {
       const getUser = await service.user(currentUser.id as number);
       if (getUser && getUser?.id && getUser?.fullName) {
-        const duties = (getUser.duties ? JSON.parse(getUser.duties) : []) as DutiesType[];
 
         userEditRef.current?.openDialog({
           id: getUser.id,
