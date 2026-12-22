@@ -106,7 +106,7 @@ const UserDutyAdd = forwardRef<UserDutyAddDialogControllerRef, UserAddProps>(({o
   };
 
   const dialogClose = () => {
-     if (!isEquals(form.getInitialValues(), form.getValues())) {
+    if (!isEquals(form.getInitialValues(), form.getValues())) {
 
       confirmModalRef.current?.open();
     } else {

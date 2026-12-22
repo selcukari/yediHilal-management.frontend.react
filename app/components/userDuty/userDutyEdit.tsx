@@ -44,7 +44,7 @@ const UserDutyEdit = forwardRef<UserDutyEditDialogControllerRef, BranchDutyEditP
     },
   });
 
-   useEffect(() => {
+  useEffect(() => {
     if (!connection) return;
 
     connection.on('ReceiveValueUpdated', (data) => {

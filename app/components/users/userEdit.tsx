@@ -133,7 +133,7 @@ const UserEdit = forwardRef<UserEditDialogControllerRef, UserEditProps>(({onSave
   
       // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
       return () => connection.off('ReceiveValueUpdated');
-    }, [connection]);
+  }, [connection]);
 
   const openDialog = (value: FormValues) => {
 

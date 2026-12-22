@@ -109,7 +109,7 @@ const UserAdd = forwardRef<UserAddDialogControllerRef, UserAddProps>(({onSaveSuc
     },
   });
 
-    useEffect(() => {
+  useEffect(() => {
     if (!connection) return;
 
     connection.on('ReceiveValueCreated', (data) => {
