@@ -16,7 +16,6 @@ export function MemberLayout({ children }: LayoutProps = {}) {
   const [activeSection, setActiveSection] = useState('dashboard');
   // Zustand'dan durumu ve başlatıcı fonksiyonu alıyoruz
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
-  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
 
   // Sayfa/Layout ilk yüklendiğinde localstorage'daki token'ı doğrulamak için
   useEffect(() => {

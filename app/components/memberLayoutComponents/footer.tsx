@@ -1,4 +1,3 @@
-import React from 'react';
 import { Group, Text, AppShell } from '@mantine/core';
 import { FooterCopyright } from '../common/footerCopyright';
 

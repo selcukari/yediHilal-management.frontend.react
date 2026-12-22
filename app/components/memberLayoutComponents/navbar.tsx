@@ -9,7 +9,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ opened, toggle }: NavbarProps) {
-  const { isLoggedIn, logout, currentUser } = useAuthStore();
+  const { isLoggedIn } = useAuthStore();
   const navigate = useNavigate();
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
   const { handleLogout } = useAuthActions();

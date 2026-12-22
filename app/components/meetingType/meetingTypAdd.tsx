@@ -44,7 +44,6 @@ const MeetingTypeAdd = forwardRef<MeetingTypeAddDialogControllerRef, MeetingType
   useEffect(() => {
     if (!connection) return;
 
-    // `.NET CommandHandler` içinden tetiklediğimiz metot ismiyle birebir aynı olmalı
     connection.on('ReceiveValueCreated', (data) => {
       // Ekrana anlık olarak listeye ekliyoruz (Kullanıcı sayfayı yenilemeden görür)
       toast.success('İşlem başarılı! ' + data.valueName);

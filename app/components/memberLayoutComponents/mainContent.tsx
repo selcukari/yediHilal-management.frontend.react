@@ -1,14 +1,4 @@
-import React from 'react';
-import {
-  Container,
-  Stack,
-  Group,
-  Title,
-  Text,
-  Button,
-  Paper,
-  AppShell,
-} from '@mantine/core';
+import { Container, Stack, Group, Title, Text, Button, Paper, AppShell } from '@mantine/core';
 
 interface MainContentProps {
   activeSection: string;
@@ -42,9 +32,7 @@ export function MainContent({ activeSection }: MainContentProps) {
           {/* İçerik Kartları */}
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '1rem',
+              display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem',
             }}
           >
             <Paper shadow="xs" p="lg" withBorder>
