@@ -1,5 +1,5 @@
 import { Select } from '@mantine/core';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
   import { useProgramTypeService } from '../../services/programTypeService';
 

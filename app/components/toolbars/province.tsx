@@ -3,11 +3,6 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useProvinceService } from '../../services/provinceService'
 
-interface ProvinceOption {
-  value: string;
-  label: string;
-}
-
 interface ProvinceResponse {
   id: string;
   name: string;
@@ -29,7 +24,7 @@ export function Province({
   isRequired = false, countryId, isDisabled = false, onProvinceChange, valueId,
 }: ProvinceProps) {
   const [province, setProvince] = useState<string[] | undefined>(undefined);
-  const [error, setError] = useState<string | null>(isRequired ? 'Ülke alanı gereklidir.' : null);
+  const [error] = useState<string | null>(isRequired ? 'Ülke alanı gereklidir.' : null);
   
   const service: ProvinceService = useProvinceService(import.meta.env.VITE_APP_API_BASE_CONTROLLER);
   

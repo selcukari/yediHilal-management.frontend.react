@@ -1,7 +1,6 @@
 import { Select } from '@mantine/core';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from '../../utils/toastMessages';
 import { useCountryService } from '../../services/countryService'
 
 interface CountryProps {
