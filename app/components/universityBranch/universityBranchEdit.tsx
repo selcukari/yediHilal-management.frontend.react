@@ -144,15 +144,6 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
     setIsDisabledSubmit(false);
   };
 
-  const handleSaveSuccessForSancaktar = (sancaktarData: SancaktarDataGorevatama) => {
-
-    setSancaktarUserData(prev => [
-      ...prev,
-      sancaktarData // eklemek istediğin nesne
-    ]);
-
-  };
-
   const confirmDialogHandleConfirm = () => {
     confirmModalRef.current?.close();
     close();
