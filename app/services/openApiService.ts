@@ -6,14 +6,6 @@ interface ChatStreamParams {
   query: string;
 }
 
-/**
- * AI sohbet servisi.
- * istekler API'ye (McpTool controller) gider, API AI servisine bağlanır.
- *   POST api/McpTool/sessions/create → AI: sessions/create
- *   POST api/McpTool/chat            → AI: chat (akış / stream)
- * /memberCreate sayfasında kullanıldığı için giriş gerektirmez; sunucu kişi / IP başına dakikada 6 istek sınırı uygular.
- * user_id istemciden gönderilmez; oturum (session_id) yalnızca onu açan tarayıcıyla kullanılabilir.
- */
 export function useOpenApiService() {
   const { getCurrentToken, logout } = useAuthStore();
   const api = createApi(getCurrentToken() ?? undefined, logout);
