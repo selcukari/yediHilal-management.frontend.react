@@ -2,6 +2,7 @@ import { Select } from '@mantine/core';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
   import { useProgramTypeService } from '../../services/programTypeService';
+import { getCacheSure } from '../common/cacheSure';
 
 interface ProgramTypeProps {
   onProgramTypeChange: (val: string | null) => void;
@@ -21,8 +22,8 @@ export function ProgramType({ onProgramTypeChange }: ProgramTypeProps) {
         label: c.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   const handleChange = (value: string | null) => {

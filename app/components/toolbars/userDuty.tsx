@@ -2,6 +2,7 @@ import { MultiSelect } from '@mantine/core';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useUserDutyService } from '../../services/userDutyService';
+import { getCacheSure } from '../common/cacheSure';
 
 interface UserDutyOption {
   value: string;
@@ -32,8 +33,8 @@ export function UserDuty({ onUserDutyChange }: UserDutyProps) {
         label: c.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   const handleChange = (values: string[]) => {

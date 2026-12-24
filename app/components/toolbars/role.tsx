@@ -2,7 +2,7 @@ import { Select } from '@mantine/core';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRoleService } from '../../services/roleService';
-
+import { getCacheSure } from '../common/cacheSure';
 interface RoleOption {
   value: string;
   label: string;
@@ -27,8 +27,8 @@ export function Role({ onRoleChange }: RoleProps) {
         label: c.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week
   });
 
   const handleChange = (value: string | null) => {
