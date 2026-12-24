@@ -71,14 +71,14 @@ export default function User() {
   const userEditRef = useRef<UserEditDialogControllerRef>(null);
   const confirmModalMessageRef = useRef<ConfirmModalMessageRef>(null);
 
-  const { isLoggedIn, currentUser } = useAuthStore();
+  const { isLoggedIn, currentUser, initializeAuth } = useAuthStore();
 
   const service = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
 
   // Ekran yetki bayrakları: general / admin / branchAndUniversity (~/utils/userAccess)
   const isUser = useUserAccess();
 
-  const handleEdit = (item: any) => {
+  const handleEdit = async (item: any) => {
     userEditRef.current?.openDialog({
      id: item.id,
      fullName: item.fullName,
@@ -99,9 +99,13 @@ export default function User() {
      dutyIds: item.dutyIds || "",
      updateDate: item.updateDate,
     });
+
+    if (item.id === currentUser?.id) {
+      await initializeAuth(true);
+    }
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = async (id: number) => {
     const currentUserId = currentUser?.id;
     const userAdminId = 1; // Admin kullanıcının ID'si (örnek olarak 1 alındı, gerçek ID'yi kullanın)
     
@@ -111,6 +115,10 @@ export default function User() {
     }
     setSelectedItemId(id);
     confirmModalMessageRef.current?.open()
+
+     if (id === currentUser?.id) {
+      await initializeAuth(true);
+    }
   };
 
   const rowsTable = resultData.map((item, index) => (
