@@ -1,6 +1,5 @@
 import { forwardRef, useImperativeHandle, useEffect, useState, useRef } from 'react';
 import { useDisclosure } from '@mantine/hooks';
-import { last } from 'ramda';
 import { subDays } from 'date-fns';
 import { DateInput } from '@mantine/dates';
 import { Modal, TextInput, Button, Stack, Textarea, Grid, Flex, Switch, Select } from '@mantine/core';

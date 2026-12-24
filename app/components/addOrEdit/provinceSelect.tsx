@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import type { UseFormReturnType } from '@mantine/form';
 import { useProvinceService } from '../../services/provinceService'
-
+import { getCacheSure } from '../common/cacheSure';
 interface ProvinceSelectProps {
   form: UseFormReturnType<any>;
   label?: string;
@@ -36,8 +36,8 @@ export function ProvinceSelect({
         label: c.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7,
-    gcTime: 1000 * 60 * 60 * 24 * 7,
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   useEffect(() => {

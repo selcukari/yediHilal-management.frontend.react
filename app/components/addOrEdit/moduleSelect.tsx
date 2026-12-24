@@ -2,6 +2,7 @@ import { MultiSelect } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import type { UseFormReturnType } from '@mantine/form';
 import { modulesMockData } from '~/utils/modules';
+import { getCacheSure } from '../common/cacheSure';
 
 interface ModuleSelectProps {
   form: UseFormReturnType<any>;
@@ -21,8 +22,8 @@ export function ModuleSelect({ form, required = false, isDisabled = false }: Mod
         label: c.label,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   // Form değerini string'ten array'e çevir

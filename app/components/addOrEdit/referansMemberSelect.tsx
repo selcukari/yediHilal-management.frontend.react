@@ -2,6 +2,7 @@ import { Select } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import type { UseFormReturnType } from '@mantine/form';
 import { useMemberService } from '../../services/memberService';
+import { getCacheSure } from '../common/cacheSure';
 interface ReferansMemberSelectProps {
   form: UseFormReturnType<any>;
   countryId?: string;
@@ -24,8 +25,8 @@ export function ReferansMemberSelect({ form, countryId, isDisabled = false, memb
         label: c.fullName,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7,
-    gcTime: 1000 * 60 * 60 * 24 * 7,
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   return (

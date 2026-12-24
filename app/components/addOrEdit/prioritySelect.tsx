@@ -2,6 +2,7 @@ import { Select } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import type { UseFormReturnType } from '@mantine/form';
 import { priorityMockData } from '../../utils/priorityMockData';
+import { getCacheSure } from '../common/cacheSure';
 
 interface PrioritySelectProps {
   form: UseFormReturnType<any>;
@@ -16,8 +17,8 @@ export function PrioritySelect({ form, required = false }: PrioritySelectProps) 
 
       return priorityMockData;
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   return (

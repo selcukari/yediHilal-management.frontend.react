@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
 import { Alert as OrgAlert, Anchor } from '@mantine/core';
-import { forwardRef, useImperativeHandle, useState, useRef, useEffect, useMemo } from 'react';
+import { forwardRef, useImperativeHandle, useState, useRef, useEffect } from 'react';
 import { useDisclosure } from '@mantine/hooks';
-import { last, clone, omit } from 'ramda';
+import { clone, omit } from 'ramda';
 import { DateInput } from '@mantine/dates';
 import { Modal, TextInput, Button, Stack, Textarea, Grid, Flex,
   Switch, Select } from '@mantine/core';

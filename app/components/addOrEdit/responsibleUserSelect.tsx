@@ -2,6 +2,7 @@ import { Select } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import type { UseFormReturnType } from '@mantine/form';
 import { useUserService } from '../../services/userService';
+import { getCacheSure } from '../common/cacheSure';
 interface ResponsibleUserSelectProps {
   form: UseFormReturnType<any>;
   countryId?: string;
@@ -24,8 +25,8 @@ export function ResponsibleUserSelect({ form, countryId = '1', isDisabled = fals
         label: c.fullName,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7,
-    gcTime: 1000 * 60 * 60 * 24 * 7,
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   return (

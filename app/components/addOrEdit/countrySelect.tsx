@@ -2,6 +2,7 @@ import { Select } from '@mantine/core';
 import type { UseFormReturnType } from '@mantine/form';
 import { useQuery } from '@tanstack/react-query';
 import { useCountryService } from '../../services/countryService';
+import { getCacheSure } from '../common/cacheSure';
 
 interface CountrySelectProps {
   form: UseFormReturnType<any>;
@@ -30,8 +31,8 @@ export function CountrySelect({
         label: c.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   return (

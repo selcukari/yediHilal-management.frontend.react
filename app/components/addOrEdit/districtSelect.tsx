@@ -3,6 +3,7 @@ import type { UseFormReturnType } from "@mantine/form";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useDistrictService } from "../../services/districtService";
+import { getCacheSure } from "../common/cacheSure";
 
 interface DistrictSelectProps {
   form: UseFormReturnType<any>;
@@ -42,8 +43,8 @@ export function DistrictSelect({
         label: item.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 1 hafta
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 1 hafta
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   useEffect(() => {

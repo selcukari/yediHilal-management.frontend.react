@@ -2,6 +2,7 @@ import { Select } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import type { UseFormReturnType } from '@mantine/form';
 import { useRoleService } from '../../services/roleService';
+import { getCacheSure } from '../common/cacheSure';
 interface RoleSelectProps {
   form: UseFormReturnType<any>;
   required?: boolean;
@@ -22,8 +23,8 @@ export function RoleSelect({ form, required = false, isDisabled = false }: RoleS
         label: c.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   // Form'dan error mesajını al

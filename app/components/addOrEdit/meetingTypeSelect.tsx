@@ -1,7 +1,8 @@
 import { Select } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import type { UseFormReturnType } from '@mantine/form';
-import { useUserDutyService } from '../../services/userDutyService'; 
+import { useUserDutyService } from '../../services/userDutyService';
+import { getCacheSure } from '../common/cacheSure';
 interface MeetingTypeSelectProps {
   form: UseFormReturnType<any>;
   required?: boolean;
@@ -22,8 +23,8 @@ export function MeetingTypeSelect({ form, required = false, isDisabled = false }
         label: c.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
   return (

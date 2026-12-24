@@ -1,69 +1,79 @@
-import { MultiSelect } from '@mantine/core';
 import { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { MultiSelect } from '@mantine/core';
 import type { UseFormReturnType } from '@mantine/form';
+import { useQuery } from '@tanstack/react-query';
 import { useMemberTypeService } from '../../services/memberTypeService';
+import { getCacheSure } from '../common/cacheSure';
+
+interface MemberType {
+  id: number | string;
+  name: string;
+}
 
 interface MemberTypeSelectProps {
   form: UseFormReturnType<any>;
   required?: boolean;
   disabled?: boolean;
+  /** Virgülle ayrılmış id listesi, örn: "1,3,5" */
   valueId?: string | null;
 }
 
-export function MemberTypeSelect({ form, required = false, disabled = false, valueId }: MemberTypeSelectProps) {
-  
+export function MemberTypeSelect({
+  form,
+  required = false,
+  disabled = false,
+  valueId,
+}: MemberTypeSelectProps) {
   const service = useMemberTypeService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
 
-  useEffect(() => {
-    setTimeout(() => {
-      form.setFieldValue('typeIds', valueId ?? form.values.typeIds);
-    }, 400);
-  }, []);
-
-
-
   const { data: memberTypes = [], isLoading, isError } = useQuery({
-    queryKey: ["memberTypes"],
+    queryKey: ['memberTypes'],
     queryFn: async () => {
       const response = await service.getMemberTypes();
 
-      return (response ?? []).map((c: any) => ({
-        value: String(c.id),
-        label: c.name,
+      return (response ?? []).map((type: MemberType) => ({
+        value: String(type.id),
+        label: type.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week,
   });
 
-    // Form değerini string'ten array'e çevir
-  const selectedValues = form.values.typeIds 
-    ? form.values.typeIds?.split(',').filter(Boolean)
+  // Dışarıdan gelen değeri forma aktar
+  useEffect(() => {
+    if (valueId != null) {
+      form.setFieldValue('typeIds', valueId);
+    }
+    // form her render'da değiştiği için bilinçli olarak eklenmedi
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valueId]);
+
+  // Form değeri string ("1,2"), MultiSelect ise array bekliyor
+  const selectedValues: string[] = form.values.typeIds
+    ? String(form.values.typeIds).split(',').filter(Boolean)
     : [];
 
   const handleChange = (values: string[]) => {
     form.setFieldValue('typeIds', values.join(','));
   };
-  // Form'dan error mesajını al
-  const error = form.errors.typeIds;
 
   return (
     <MultiSelect
       label="Üye Tipi"
-      placeholder="Tipi Seçiniz"
+      placeholder={isLoading ? 'Yükleniyor...' : 'Üye tipi seçiniz'}
       data={memberTypes}
+      value={isLoading ? [] : selectedValues}
+      onChange={handleChange}
+      error={form.errors.typeIds}
+      withAsterisk={required}
+      disabled={disabled || isLoading}
       searchable
-      clearable disabled={disabled || isLoading}
-      value={selectedValues}
-      error={error}
+      clearable
       maxDropdownHeight={200}
       nothingFoundMessage={
-        isError
-          ? "Üye tipleri yüklenemedi."
-          : "Tipi bulunamadı..."
+        isError ? 'Üye tipleri yüklenemedi.' : 'Üye tipi bulunamadı.'
       }
-      onChange={handleChange}
     />
   );
 }

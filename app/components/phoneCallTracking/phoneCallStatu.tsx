@@ -30,7 +30,7 @@ const PhoneCallStatu = forwardRef<PhoneCallStatuDialogControllerRef, PhoneCallSt
 
   const confirmModalRef = useRef<ConfirmModalRef>(null);
 
-  const [callStatus, setCallStatus] = useState([
+  const [callStatus] = useState([
     { value: 'unreachable', label: 'Ulaşılamadı' },
     { value: 'informed', label: 'Bilgi Verildi' },
     { value: 'notcalled', label: 'Aranmadı' },

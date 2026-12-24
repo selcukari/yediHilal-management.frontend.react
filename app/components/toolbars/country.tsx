@@ -24,7 +24,7 @@ export function Country({ isRequired = false, isDisabled = false, valueId,
   onCountryChange,
 }: CountryProps) {
   const [county, setCountry] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(isRequired ? 'Ülke alanı gereklidir.' : null);
+  const [error] = useState<string | null>(isRequired ? 'Ülke alanı gereklidir.' : null);
   
   const service = useCountryService(import.meta.env.VITE_APP_API_BASE_CONTROLLER);
 

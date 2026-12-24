@@ -5,7 +5,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { clone, omit } from 'ramda';
 import { Modal, TextInput, Button, Stack,ActionIcon, Tooltip, Group, Textarea, Title, Table, Paper, Grid, Flex, Select } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import { IconCancel, IconCheck, IconTrash, IconPlus } from '@tabler/icons-react';
+import { IconCancel, IconCheck, IconTrash } from '@tabler/icons-react';
 import { isEquals } from '~/utils/isEquals';
 import { DistrictSelect } from '../addOrEdit/districtSelect';
 import { ProvinceSelect } from '../addOrEdit/provinceSelect';

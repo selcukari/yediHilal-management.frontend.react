@@ -2,7 +2,7 @@ import { Select } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import type { UseFormReturnType } from '@mantine/form';
 import { useProgramTypeService } from '../../services/programTypeService';
-
+import { getCacheSure } from '../common/cacheSure';
 interface ProgramTypeSelectProps {
   form: UseFormReturnType<any>;
   required?: boolean;
@@ -23,8 +23,8 @@ export function ProgramTypeSelect({ form, required = false, isDisabled = false }
         label: c.name,
       }));
     },
-    staleTime: 1000 * 60 * 60 * 24 * 7, // 7 gun cache
-    gcTime: 1000 * 60 * 60 * 24 * 7, // 24 saat bellekte tut
+    staleTime: getCacheSure.week,
+    gcTime: getCacheSure.week, // 24 saat bellekte tut
   });
 
   // Form'dan error mesajını al
