@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { useDisclosure } from '@mantine/hooks';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Modal, TextInput, Button, Select, Stack, Grid, PasswordInput, Switch, Textarea } from '@mantine/core';
+import { Modal, TextInput, Button, Select, Stack, Grid, PasswordInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconCancel, IconCheck } from '@tabler/icons-react';
 import { isEquals } from '~/utils/isEquals';
