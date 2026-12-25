@@ -158,13 +158,8 @@ export default function AnnouncementPage() {
           <Grid>
             <Grid.Col span={{ base: 12, sm: 6, md: 4 }}>
               <Select
-                label="İl"
-                placeholder="Tüm iller"
-                data={provinceOptions}
-                value={provinceId}
-                onChange={setProvinceId}
-                searchable
-                clearable
+                label="İl" placeholder="Tüm iller"
+                data={provinceOptions} value={provinceId} onChange={setProvinceId} searchable clearable
                 nothingFoundMessage="İl bulunamadı"
                 maxDropdownHeight={250}
               />
@@ -172,9 +167,7 @@ export default function AnnouncementPage() {
             <Grid.Col span={{ base: 12, sm: 6, md: 4 }}>
               <TextInput
                 label="Başlık Ara"
-                placeholder="Duyuru başlığı giriniz"
-                leftSection={<IconSearch size={18} />}
-                value={searchText}
+                placeholder="Duyuru başlığı giriniz" leftSection={<IconSearch size={18} />} value={searchText}
                 onChange={(e) => setSearchText(e.currentTarget.value)}
               />
             </Grid.Col>
