@@ -1,7 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
-import {
-  NavLink, Flex, Text, Stack, Divider, Group, ScrollArea, AppShell,
-} from '@mantine/core';
+import { NavLink, Flex, Text, Stack, Divider, Group, ScrollArea, AppShell } from '@mantine/core';
 import {
   IconUsers, IconFileCheck, IconClipboardList, IconUser,
   IconChevronRight, IconCalendarTime, IconChevronDown, IconBuildings, IconSpeakerphone,
