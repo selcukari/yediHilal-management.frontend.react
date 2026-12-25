@@ -50,7 +50,7 @@ const DocumentTrackingAdd = forwardRef<DocumentTrackingAddDialogControllerRef, D
       },
     },
   });
-    // 2. SignalR Dinleyicisini Aktif Et
+  // 2. SignalR Dinleyicisini Aktif Et
   useEffect(() => {
 
     if (!connection) return;
@@ -99,7 +99,7 @@ const DocumentTrackingAdd = forwardRef<DocumentTrackingAddDialogControllerRef, D
     }
   });
 
-  const handleSubmit = async (values: FormValues) => {
+  const handleSubmit = (values: FormValues) => {
     addDocumentTrackingMutation.mutate(values);
   };
 
@@ -153,13 +153,7 @@ const DocumentTrackingAdd = forwardRef<DocumentTrackingAddDialogControllerRef, D
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack gap="md">
           <Grid>
-            <Flex
-              mih={50}
-              gap="md"
-              justify="center"
-              align="center"
-              direction="row"
-              wrap="wrap">
+            <Flex mih={50} gap="md" justify="center" align="center" direction="row" wrap="wrap">
             <Grid.Col span={10}>
               <TextInput
                 label="Evrak Adı"
@@ -170,16 +164,14 @@ const DocumentTrackingAdd = forwardRef<DocumentTrackingAddDialogControllerRef, D
             </Grid.Col>
           <Grid.Col span={10}>
             <Textarea
-              mt="md" label="Note" placeholder="note..."
-              withAsterisk minRows={5}
+              mt="md" label="Note" placeholder="note..." withAsterisk minRows={5}
               {...form.getInputProps('note')}
             />
           </Grid.Col>
           <Grid.Col span={10}>
             <FileUpload
-              form={form}
-              required={true}
-              />
+              form={form} required={true}
+            />
           </Grid.Col>
           </Flex>
           <Grid.Col span={6} offset={4}>

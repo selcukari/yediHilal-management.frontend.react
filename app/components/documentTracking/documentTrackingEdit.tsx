@@ -112,7 +112,7 @@ const BranchEdit = forwardRef<DocumentTrackingEditDialogControllerRef, DocumentT
   };
 
   const dialogClose = () => {
-     if (!isEquals(form.getInitialValues(), form.getValues())) {
+    if (!isEquals(form.getInitialValues(), form.getValues())) {
 
       confirmModalRef.current?.open();
     } else {
@@ -146,10 +146,7 @@ const BranchEdit = forwardRef<DocumentTrackingEditDialogControllerRef, DocumentT
       opened={opened}
       onClose={() => {
         dialogClose();
-      }}
-      title="Evrak Güncelle"
-      centered
-      size="400"
+      }} title="Evrak Güncelle" centered size="400"
       overlayProps={{
         backgroundOpacity: 0.55,
         blur: 3,
