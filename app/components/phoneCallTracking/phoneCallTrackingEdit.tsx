@@ -51,7 +51,7 @@ const PhoneCallTrackingEdit = forwardRef<PhoneCallTrackingEditDialogControllerRe
   const confirmModalRef = useRef<ConfirmModalRef>(null);
   const phoneCallStatuRef = useRef<PhoneCallStatuDialogControllerRef>(null);
 
-  const [rowHeaders, setRowHeaders] = useState([
+  const [rowHeaders] = useState([
     { field: 'id', header: 'Id' },
     { field: 'fullName', header: 'Ad Soyad' },
     { field: 'typeNames', header: 'Üye Tipi' },

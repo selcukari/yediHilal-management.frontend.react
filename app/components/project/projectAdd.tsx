@@ -18,6 +18,7 @@ import { useAuthStore } from '~/authContext';
 import { useMutation } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSignalR } from '../../context/SignalRContext';
+import { useUserAccess } from '~/utils/userAccess';
 
 export type ProjectAddDialogControllerRef = {
   openDialog: () => void;
@@ -49,6 +50,7 @@ const ProjectAdd = forwardRef<ProjectAddDialogControllerRef, UserAddProps>(({onS
   const { currentUser } = useAuthStore();
   const queryClient = useQueryClient();
   const connection = useSignalR();
+  const isUser = useUserAccess();
 
   const form = useForm<FormValues>({
     initialValues: {
@@ -82,10 +84,6 @@ const ProjectAdd = forwardRef<ProjectAddDialogControllerRef, UserAddProps>(({onS
     // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
     return () => connection.off('ReceiveValueCreated');
   }, [connection]);
-
-  const isUserAdmin = useMemo(() => {
-    return currentUser?.userType === 'userLogin';
-  }, [currentUser]);
 
   const addProjectMutation = useMutation({
     mutationFn: async (values: FormValues) => {
@@ -161,7 +159,7 @@ const ProjectAdd = forwardRef<ProjectAddDialogControllerRef, UserAddProps>(({onS
 
   const openDialog = () => {
     open();
-    if (!isUserAdmin) {
+    if (!isUser.admin) {
       form.setFieldValue('responsibleId', currentUser?.id?.toString() || '');
     }
   }
@@ -216,7 +214,7 @@ const ProjectAdd = forwardRef<ProjectAddDialogControllerRef, UserAddProps>(({onS
           <Grid.Col span={6}>
             <ResponsibleUserSelect
               required={true}
-              form={form} isDisabled={!isUserAdmin}
+              form={form} isDisabled={!isUser.admin}
             />
           </Grid.Col>
           <Grid.Col span={6}>

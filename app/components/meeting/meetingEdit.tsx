@@ -15,7 +15,6 @@ import { RichTextEditorTiptap } from '../richTextEditorTiptap';
 import { useMeetingService } from '../../services/meetingService';
 import { FileUpload } from '../fileInput';
 import { DayRenderer } from '../../components';
-import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
 import { useUserAccess } from '~/utils/userAccess';
 
