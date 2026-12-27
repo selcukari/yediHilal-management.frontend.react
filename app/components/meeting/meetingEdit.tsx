@@ -49,7 +49,6 @@ const MeetingEdit = forwardRef<MeetingEditDialogControllerRef, MeetingEditProps>
   const [activeStepper, setActiveStepper] = useState(0);
   const [isDisabledSubmit, setIsDisabledSubmit] = useState(false);
   const service = useMeetingService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
-  const { currentUser } = useAuthStore();
   const connection = useSignalR();
   const isUser = useUserAccess();
   const confirmModalRef = useRef<ConfirmModalRef>(null);

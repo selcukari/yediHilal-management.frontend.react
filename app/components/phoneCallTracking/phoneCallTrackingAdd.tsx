@@ -10,6 +10,7 @@ import { useUserService } from '../../services/userService';
 import { toast } from '../../utils/toastMessages';
 import { useAuthStore } from '~/authContext';
 import { useSignalR } from '../../context/SignalRContext';
+import { useUserAccess } from '~/utils/userAccess';
 
 export type PhoneCallTrackingAddDialogControllerRef = {
   open: () => void;
@@ -36,6 +37,7 @@ const PhoneCallTrackingAdd = forwardRef<PhoneCallTrackingAddDialogControllerRef,
   const [opened, { open, close }] = useDisclosure(false);
   const { currentUser } = useAuthStore();
   const connection = useSignalR();
+  const isUser = useUserAccess();
   
   const service = usePhoneCallTrackingService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
   const serviceUser = useUserService(import.meta.env.VITE_APP_API_USER_CONTROLLER);
@@ -67,10 +69,6 @@ const PhoneCallTrackingAdd = forwardRef<PhoneCallTrackingAddDialogControllerRef,
     // Bileşen kapandığında (unmount) dinleyiciyi kaldırmazsanız memory leak oluşur ve mükerrer dinler.
     return () => connection.off('ReceiveValueCreated');
   }, [connection]);
-
-  const isUserAdmin = useMemo(() => {
-    return currentUser?.userType === 'userLogin';
-  }, [currentUser]);
 
   const fetchUsers = async () => {
     const params = {
@@ -197,9 +195,9 @@ const PhoneCallTrackingAdd = forwardRef<PhoneCallTrackingAddDialogControllerRef,
               <Select
                 label="Sorumlu" placeholder="sorumlu Seçiniz"
                 data={userData.map(item => ({ value: item.id, label: item.fullName }))}
-                value={isUserAdmin ? null : currentUser.id?.toString()}
+                value={isUser.admin ? null : currentUser.id?.toString()}
                 searchable clearable maxDropdownHeight={200} nothingFoundMessage="sorumlu kişi bulunamadı..."
-                required onChange={(value) => form.setFieldValue('responsibleId', value)} disabled={!isUserAdmin}
+                required onChange={(value) => form.setFieldValue('responsibleId', value)} disabled={!isUser.admin}
               />
             </Grid.Col>
           <Grid.Col span={10}>
