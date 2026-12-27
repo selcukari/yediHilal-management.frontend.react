@@ -4,8 +4,7 @@ import { forwardRef, useImperativeHandle, useState, useRef, useEffect } from 're
 import { useDisclosure } from '@mantine/hooks';
 import { clone, omit } from 'ramda';
 import { DateInput } from '@mantine/dates';
-import { Modal, TextInput, Button, Stack, Textarea, Grid, Flex,
-  Switch, Select } from '@mantine/core';
+import { Modal, TextInput, Button, Stack, Textarea, Grid, Flex, Switch, Select } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { subDays } from 'date-fns';
 import { IconCancel, IconCheck, IconCalendar } from '@tabler/icons-react';
