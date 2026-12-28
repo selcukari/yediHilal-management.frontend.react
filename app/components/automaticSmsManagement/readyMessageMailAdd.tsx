@@ -108,7 +108,7 @@ const ReadyMessageMailAdd = forwardRef<ReadyMessageAddDialogControllerRef, Sanca
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.")
   };
 
   const dialogClose = () => {
