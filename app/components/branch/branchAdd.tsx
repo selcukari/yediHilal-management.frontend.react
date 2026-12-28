@@ -148,7 +148,7 @@ const BranchAdd = forwardRef<BranchAddDialogControllerRef, UserAddProps>(({onSav
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.");
   };
   useEffect(() => {
     if (form.isDirty()) {
