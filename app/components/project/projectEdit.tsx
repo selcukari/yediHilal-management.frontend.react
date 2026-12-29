@@ -133,8 +133,6 @@ const ProjectEdit = forwardRef<ProjectEditDialogControllerRef, UserEditProps>(({
 
       toast.warning(result.errors[0]);
 
-    } else {
-      toast.error('Bir hata oluştu!');
     }
     setIsDisabledSubmit(false);
   };
@@ -148,7 +146,7 @@ const ProjectEdit = forwardRef<ProjectEditDialogControllerRef, UserEditProps>(({
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.");
   };
 
   const dialogClose = () => {
