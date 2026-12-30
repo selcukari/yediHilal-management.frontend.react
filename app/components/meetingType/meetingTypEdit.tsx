@@ -117,7 +117,7 @@ const MeetingTypeEdit = forwardRef<MeetingTypeEditDialogControllerRef, MeetingTy
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.");
   };
 
   const dialogClose = () => {

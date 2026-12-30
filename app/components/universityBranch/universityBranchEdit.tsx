@@ -151,7 +151,7 @@ const BranchEdit = forwardRef<UniversityBranchEditDialogControllerRef, Universit
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.");
   };
 
   const dialogClose = () => {

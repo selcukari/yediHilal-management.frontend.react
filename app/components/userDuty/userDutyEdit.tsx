@@ -117,7 +117,7 @@ const UserDutyEdit = forwardRef<UserDutyEditDialogControllerRef, BranchDutyEditP
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.");
   };
 
   const dialogClose = () => {

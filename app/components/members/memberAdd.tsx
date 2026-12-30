@@ -189,8 +189,6 @@ const MemberAdd = forwardRef<MemberAddDialogControllerRef, MemberAddProps>(({onS
 
       toast.warning(result.errors[0]);
 
-    } else {
-      toast.error('Bir hata oluştu!');
     }
     setIsDisabledSelect(false);
   };

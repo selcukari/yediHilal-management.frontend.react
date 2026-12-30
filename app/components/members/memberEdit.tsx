@@ -153,7 +153,6 @@ const MemberEdit = forwardRef<MemberEditDialogControllerRef, MemberEditProps>(({
       // Sonra form values'larını set et
 
       open();
-
     }
   }
 
@@ -204,8 +203,6 @@ const MemberEdit = forwardRef<MemberEditDialogControllerRef, MemberEditProps>(({
 
       toast.warning(result.errors[0]);
 
-    } else {
-      toast.error('Bir hata oluştu!');
     }
     setIsDisabledSelect(false);
   };
@@ -230,7 +227,7 @@ const MemberEdit = forwardRef<MemberEditDialogControllerRef, MemberEditProps>(({
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.");
   };
 
   const dialogClose = () => {

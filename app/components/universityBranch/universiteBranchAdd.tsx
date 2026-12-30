@@ -125,7 +125,7 @@ const UniversityBranchAdd = forwardRef<UniversityBranchAddDialogControllerRef, U
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.")
   };
 
   useEffect(() => {

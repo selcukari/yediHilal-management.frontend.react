@@ -19,7 +19,6 @@ export function MemberChatBotAi({onSaveSuccess}: {onSaveSuccess?: () => void}) {
       const result = await service.addMemberByAi({ memberText: value });
 
       if (result == true) {
-        toast.success('Yapay zeka bilgileri ayrıştırdı ve üye eklendi!');
         setValue('');
         setOpened(false);
         // onSaveSuccess event'ini tetikle
@@ -27,15 +26,12 @@ export function MemberChatBotAi({onSaveSuccess}: {onSaveSuccess?: () => void}) {
           onSaveSuccess();
         }
       }
-      if (result?.data == false && result?.errors?.length > 0) {
+      else if (result?.data == false && result?.errors?.length > 0) {
 
-      toast.warning(result.errors[0]);
-
-    } else {
-        toast.error('Bilgiler tam anlaşılamadı, lütfen daha net yazınız.');
+        toast.warning(result.errors[0]);
       }
-    } catch (error) {
-      toast.error('Bağlantı hatası oluştu.');
+    } catch (error: any) {
+      toast.error(`Hata oluştu. ${error.message}`);
     } finally {
       setLoading(false);
     }

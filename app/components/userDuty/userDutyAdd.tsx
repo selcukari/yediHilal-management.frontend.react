@@ -102,7 +102,7 @@ const UserDutyAdd = forwardRef<UserDutyAddDialogControllerRef, UserAddProps>(({o
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.");
   };
 
   const dialogClose = () => {
