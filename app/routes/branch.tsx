@@ -134,9 +134,6 @@ export default function Branch() {
     else if (result?.data == false && result?.errors?.length > 0) {
 
       toast.warning(result.errors[0]);
-
-    } else {
-      toast.error('Bir hata oluştu!');
     }
       close();
     } catch (error: any) {
@@ -308,13 +305,13 @@ export default function Branch() {
               </Text>
             </div>
             <Button variant="filled" visibleFrom="xs" leftSection={<IconPlus size={14} />}
-            onClick={() => branchAddRef.current?.openDialog()} disabled={!isUserAdmin}>Yeni Ekle</Button>
+            onClick={() => branchAddRef.current?.openDialog()} disabled={!isUser.admin}>Yeni Ekle</Button>
             {/* Mobile için sadece icon buton */}
             <Button 
               variant="filled" 
               onClick={() => branchAddRef.current?.openDialog()}
               hiddenFrom="xs"
-              p="xs" disabled={!isUserAdmin}
+              p="xs" disabled={!isUser.admin}
             >
               <IconPlus size={18} />
             </Button>

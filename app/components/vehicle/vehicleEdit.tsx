@@ -169,7 +169,7 @@ const VehicleEdit = forwardRef<VehicleEditDialogControllerRef, VehicleEditProps>
   };
 
   const confirmDialogHandleCancel = () => {
-    console.log('İşlem iptal edildi');
+    toast.warning("İşlem iptal edildi.");
   };
 
   const dialogClose = () => {
