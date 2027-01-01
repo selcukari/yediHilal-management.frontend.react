@@ -114,8 +114,6 @@ export default function Duty() {
 
       toast.warning(result.errors[0]);
 
-    } else {
-      toast.error('Bir hata oluştu!');
     }
       close();
     } catch (error: any) {
